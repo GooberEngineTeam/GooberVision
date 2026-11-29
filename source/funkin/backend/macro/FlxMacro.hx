@@ -142,6 +142,7 @@ class FlxMacro
 			
 		fields.push(
 			{
+				doc: "shakes the sprite at a specific intensity\nReturns `this` for chaining.",
 				name: "shake",
 				access: [haxe.macro.Expr.Access.APublic],
 				kind: FFun(
