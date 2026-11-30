@@ -680,6 +680,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		initAllScriptsInDirectory('scripts');
+		initAllScriptsInDirectory('scripts/gameplay');
 		
 		var gfVersion:String = SONG.gfVersion;
 		if (gfVersion == null || gfVersion.length < 1) SONG.gfVersion = gfVersion = 'gf';
