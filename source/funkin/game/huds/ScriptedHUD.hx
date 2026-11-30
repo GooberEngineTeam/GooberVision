@@ -34,6 +34,12 @@ class ScriptedHUD extends BaseHUD
 		if (script.exists('onLoad')) script.call('onLoad');
 	}
 
+	public function callFunc(func:String, ?args:Array<Dynamic>):Null<Dynamic>
+	{
+		if (script == null) return null;
+		return script.call(func, args).returnValue;
+	}
+
     override function onSongStart()
     {
         if (script.exists('onSongStart')) script.call('onSongStart');

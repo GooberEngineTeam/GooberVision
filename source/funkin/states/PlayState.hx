@@ -2387,8 +2387,6 @@ class PlayState extends MusicBeatState
 				skin.ID = fieldID;
 				
 				getFieldFromID(fieldID).changeSkin(skin);
-			// final field = getFieldFromID(ID)
-			
 			case 'Change Character':
 				var charType:Int = 0;
 				switch (value1)
