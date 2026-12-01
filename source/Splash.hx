@@ -23,6 +23,8 @@ class Splash extends FlxState
 	var video:FunkinVideoSprite;
 	#end
 	
+	var finished:Bool = false;
+	
 	override function create()
 	{
 		_cachedAutoPause = FlxG.autoPause;
@@ -122,14 +124,20 @@ class Splash extends FlxState
 	
 	function finish()
 	{
+		if (finished) return;
+		finished = true;
+		
 		if (spriteEvents != null)
 		{
 			spriteEvents.cancel();
 			spriteEvents.destroy();
 		}
 		#if VIDEOS_ALLOWED
-		video.stop();
-		video.destroy();
+		if (video != null)
+		{
+			video.stop();
+			video.destroy();
+		}
 		#end
 		complete();
 	}
