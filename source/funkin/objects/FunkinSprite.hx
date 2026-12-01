@@ -370,7 +370,7 @@ class FunkinSprite extends FlxAnimate
 		#end
 	}
 	
-	public var _transformedAnimOffset:FlxPoint = FlxPoint.get(); // for foxlite shit
+	var _transformedAnimOffset:FlxPoint = FlxPoint.get();
 	
 	override function prepareDrawMatrix(matrix:flixel.math.FlxMatrix, camera:FlxCamera):Void
 	{

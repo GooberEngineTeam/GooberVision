@@ -764,7 +764,7 @@ class PlayState extends MusicBeatState
 		FlxG.camera.zoom = defaultCamZoom;
 		FlxG.camera.snapToTarget();
 		
-		FlxG.camera.focusOn(camFollow.getPosition());
+		FlxG.camera.focusOn(camFollowPoint);
 		
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 		

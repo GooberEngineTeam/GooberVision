@@ -7,6 +7,7 @@ import flixel.FlxBasic;
 
 import funkin.game.Rating;
 import funkin.objects.note.Note;
+import funkin.backend.Logger;
 
 @:access(funkin.states.PlayState)
 class BaseHUD extends FlxTypedContainer<FlxBasic>
@@ -99,6 +100,12 @@ class BaseHUD extends FlxTypedContainer<FlxBasic>
 	public function onHealthChange(health:Float) {}
 	
 	public function cachePopUpScore() {}
+
+	public function callFunc(func:String, ?args:Array<Dynamic>):Null<Dynamic> // Just in case
+	{
+		Logger.log("Current HUD has no script, proceeding without function", WARN);
+		return null;
+	}
 	
 	public var alpha(default, set):Float = 1;
 	
