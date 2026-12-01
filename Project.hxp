@@ -358,6 +358,8 @@ class Project extends HXProject
 		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawQuadsItem')");
 		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')");
 
+		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxStringUtil())', 'flixel.util.FlxStringUtil')");
+
 		if (VIDEOS_ALLOWED.isEnabled(this)) addHaxeMacro("addMetadata('@:nullSafety(Off)', 'hxvlc.openfl.Video')");
 		
 		addHaxeMacro("include('funkin')");
