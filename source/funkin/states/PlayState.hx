@@ -2656,11 +2656,7 @@ class PlayState extends MusicBeatState
 					if (!Math.isNaN(X)) X = 0;
 					if (!Math.isNaN(Y)) Y = 0;
 					
-					if (useLegacyCamera)
-					{
-						camFollow.x = positionData.x;
-						camFollow.y = positionData.y;
-					}
+					if (useLegacyCamera) camFollow.setPosition(positionData.x, positionData.y);
 					else
 					{
 						if (camFollowTween != null) camFollowTween.cancel();
@@ -2672,10 +2668,7 @@ class PlayState extends MusicBeatState
 				case 'instant':
 					snapCamToPos(positionData.x, positionData.y, lockPos);
 				default:
-					if (useLegacyCamera)
-					{
-						Logger.log("Tweening Camera Positions is not supported when using legacy camera system!", WARN, true);
-					}
+					if (useLegacyCamera) Logger.log("Tweening Camera Positions is not supported when using legacy camera system!", WARN, true);
 					else
 					{
 						isCameraOnForcedPos = lockPos;

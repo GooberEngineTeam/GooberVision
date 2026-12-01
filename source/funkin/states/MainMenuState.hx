@@ -177,7 +177,6 @@ class MainMenuState extends MusicBeatState
 			}
 			else if (FlxG.keys.anyJustPressed(debugKeys))
 			{
-				canInteract = true;
 				FlxG.switchState(MasterEditorMenu.new);
 			}
 		}
