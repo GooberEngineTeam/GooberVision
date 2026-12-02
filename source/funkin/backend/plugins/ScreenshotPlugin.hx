@@ -58,7 +58,7 @@ class ScreenshotPlugin extends FlxBasic
 	
 	/**
 	 * A signal fired before the screenshot is taken.
-	*/
+	 */
 	public var onPreScreenshot(default, null):FlxSignal;
 	
 	/**
@@ -236,6 +236,10 @@ class ScreenshotPlugin extends FlxBasic
 	 */
 	public function capture():Void
 	{
+		#if haxeui_core
+		if (haxe.ui.focus.FocusManager.instance.focus != null) return;
+		#end
+
 		onPreScreenshot.dispatch();
 		
 		var shot:Bitmap = new Bitmap(BitmapData.fromImage(FlxG.stage.window.readPixels()));
