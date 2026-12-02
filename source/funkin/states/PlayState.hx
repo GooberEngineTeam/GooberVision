@@ -2597,13 +2597,7 @@ class PlayState extends MusicBeatState
 		callHUDFunc(hud -> hud.onEvent(eventName, value1, value2));
 	}
 
-	/**
-	 *
-	 * TODO: Figure out how to do onComplete with the 'INSTANT' tween
-	 *	
-	**/
-	
-	public function focusCamera(target:String = 'boyfriend', X:Float = 0, Y:Float = 0, Time:Float = 1, ease:String = 'linear', lockPos:Bool = true, ?onComplete:Null<TweenCallback> = null)
+	public function focusCamera(target:String = 'boyfriend', X:Float = 0, Y:Float = 0, Time:Float = 1, ease:String = 'linear', lockPos:Bool = true, ?onComplete:Void->Void)
 	{
 		if (camFollow == null) return; 
 		
@@ -2641,8 +2635,6 @@ class PlayState extends MusicBeatState
 		updateCamOffsets = (target.toLowerCase() != "position");
 		
 		scripts.call('onFocusCamera', [target, updateCamOffsets]);
-		
-		if (onComplete == null) onComplete = function(tween:FlxTween) {};
 
 		isCameraOnForcedPos = false;
 		
@@ -2655,18 +2647,21 @@ class PlayState extends MusicBeatState
 					
 					if (!Math.isNaN(X)) X = 0;
 					if (!Math.isNaN(Y)) Y = 0;
+
+					if (camFollowTween != null) camFollowTween.cancel();
 					
 					if (useLegacyCamera) camFollow.setPosition(positionData.x, positionData.y);
 					else
 					{
-						if (camFollowTween != null) camFollowTween.cancel();
-						
 						camFollowTween = FlxTween.tween(camFollowPoint, {x: positionData.x, y: positionData.y}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
 				case 'instant':
 					snapCamToPos(positionData.x, positionData.y, lockPos);
+					if (onComplete != null) onComplete();
 				default:
 					if (useLegacyCamera) Logger.log("Tweening Camera Positions is not supported when using legacy camera system!", WARN, true);
 					else
@@ -2678,7 +2673,9 @@ class PlayState extends MusicBeatState
 						if (camFollowTween != null) camFollowTween.cancel();
 						
 						camFollowTween = FlxTween.tween(camFollowPoint, {x: positionData.x, y: positionData.y}, Time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
 			}
@@ -2794,50 +2791,69 @@ class PlayState extends MusicBeatState
 		if (lockPosition) isCameraOnForcedPos = true;
 	}
 	
-	public function camChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Null<TweenCallback> = null):Void
+	public function camChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Void->Void):Void
 	{
-		if (onComplete == null) onComplete = function(tween:FlxTween) {};
-		
 		if (camZoomTween != null) camZoomTween.cancel();
 
 		switch(ease.toLowerCase())
 		{
 			case 'classic':
-				if (useLegacyCamera) defaultCamZoom = zoom;
+				if (useLegacyCamera)
+				{
+					defaultCamZoom = zoom;
+					if (onComplete != null) onComplete();
+				}
 				else
 				{
 					camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-						onComplete: onComplete
+						onComplete: function(twn:FlxTween) {
+							if (onComplete != null) onComplete();
+						}
 					});
 				}
 			case 'instant':
 				if (useLegacyCamera) FlxG.camera.zoom = defaultCamZoom = zoom;
 				else defaultCamZoom = zoom;
+
+				if (onComplete != null) onComplete();
 			default:
 				if (useLegacyCamera)
 				{
 					if (time > 0)
 					{
 						camZoomTween = FlxTween.tween(FlxG.camera, {zoom: zoom}, time, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								defaultCamZoom = zoom;
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
-					else FlxG.camera.zoom = defaultCamZoom = zoom;
+					else
+					{
+						FlxG.camera.zoom = defaultCamZoom = zoom;
+						if (onComplete != null) onComplete();
+					}
 				}
 				else
 				{
 					if (time > 0)
 					{
 						camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
-					else defaultCamZoom = zoom;
+					else
+					{
+						defaultCamZoom = zoom;
+						if (onComplete != null) onComplete();
+					}
 				}
 		}
 	}
 	
-	public function uiChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Null<TweenCallback> = null):Void
+	public function uiChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Void->Void):Void
 	{
 		if (onComplete == null) onComplete = function(tween:FlxTween) {};
 		
@@ -2849,36 +2865,54 @@ class PlayState extends MusicBeatState
 				if (useLegacyCamera)
 				{
 					defaultHudZoom = zoom;
+					if (onComplete != null) onComplete();
 				}
 				else
 				{
 					uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-						onComplete: onComplete
+						onComplete: function(twn:FlxTween) {
+							if (onComplete != null) onComplete();
+						}
 					});
 				}
 			case 'instant':
 				if (useLegacyCamera) camHUD.zoom = defaultHudZoom = zoom;
 				else defaultHudZoom = zoom;
+
+				if (onComplete != null) onComplete();
 			default:
 				if (useLegacyCamera)
 				{
 					if (time > 0)
 					{
 						uiZoomTween = FlxTween.tween(camHUD, {zoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								defaultHudZoom = zoom;
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
-					else camHUD.zoom = defaultHudZoom = zoom;
+					else
+					{
+						camHUD.zoom = defaultHudZoom = zoom;
+						if (onComplete != null) onComplete();
+					}
 				}
 				else
 				{
 					if (time > 0)
 					{
 						uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: onComplete
+							onComplete: function(twn:FlxTween) {
+								if (onComplete != null) onComplete();
+							}
 						});
 					}
-					else defaultHudZoom = zoom;
+					else
+					{
+						defaultHudZoom = zoom;
+						if (onComplete != null) onComplete();
+					}
 				}
 		}
 	}
