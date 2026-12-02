@@ -82,13 +82,18 @@ class PsychHUD extends BaseHUD
 		add(timeBar);
 		add(timeTxt);
 		
-		ratingGraphic = new FlxSprite();
-		ratingGraphic.alpha = 0;
-		add(ratingGraphic);
+		if (showRating)
+		{
+			ratingGraphic = new FlxSprite();
+			ratingGraphic.alpha = 0;
+			add(ratingGraphic);
+		}
 		
-		ratingNumGroup = new FlxTypedGroup();
-		add(ratingNumGroup);
-		
+		if (showRatingNum)
+		{
+			ratingNumGroup = new FlxTypedGroup();
+			add(ratingNumGroup);
+		}
 		onUpdateScore(0, 0, 0);
 		
 		parent.scripts.set('healthBar', healthBar);
@@ -146,12 +151,6 @@ class PsychHUD extends BaseHUD
 			scoreTxt._formatRanges[0].range.start = text.indexOf(parent.ratingFC);
 			scoreTxt._formatRanges[0].range.end = text.length - 2;
 		}
-		
-		// var formats = [
-		// 	new FlxTextFormatMarkerPair(new FlxTextFormat(rankColors.get(parent.ratingFC)), "<r>")
-		// ];
-		
-		// scoreTxt.applyMarkup(scoreTxt.text, formats);
 	}
 	
 	var scoreTextTwn:Null<FlxTween> = null;
@@ -359,7 +358,7 @@ class PsychHUD extends BaseHUD
 		var ratings = ["sick", "good", "bad", "shit"];
 		if (ClientPrefs.useEpicRankings) ratings.push('epic');
 		
-		for (rating in ratings) ratingGraphic.loadGraphic(Paths.image('$ratingPrefix$rating$ratingSuffix'));
+		if (showRating) for (rating in ratings) ratingGraphic.loadGraphic(Paths.image('$ratingPrefix$rating$ratingSuffix'));
 		
 		for (i in 0...10) Paths.image('${comboPrefix}num$i$ratingSuffix');
 	}
