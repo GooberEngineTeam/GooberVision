@@ -140,38 +140,8 @@ class FileUtil
     public static function createDirIfNotExists(dir:String):Void
     {
         #if sys
-        if (!doesFileExist(dir))
-        {
-        	sys.FileSystem.createDirectory(dir);
-        }
+        if (!FunkinAssets.isDirectory(dir)) FileSystem.createDirectory(dir);
         #end
-    }
-
-    public static function doesFileExist(path:String):Bool
-    {
-        #if sys
-        return sys.FileSystem.exists(path);
-        #else
-        return false;
-        #end
-    }
-    public static function openFolder(pathFolder:String)
-    {
-        #if windows
-        Sys.command('explorer', [pathFolder]);
-        #elseif mac
-        // mac could be fuckie with where the log folder is relative to the game file...
-        // if this comment is still here... it means it has NOT been verified on mac yet!
-        //
-        // FileUtil.hx note: this was originally used to open the logs specifically!
-        // thats why the above comment is there!
-        Sys.command('open', [pathFolder]);
-        #elseif linux
-        Sys.command('xdg-open', [pathFolder]);
-        #end
-
-        // TODO: implement linux
-        // some shit with xdg-open :thinking: emoji...
     }
 
     /**
@@ -189,27 +159,11 @@ class FileUtil
         switch (mode)
         {
             case Force:
-                sys.io.File.saveBytes(path, data);
-            case Skip:
-                if (!doesFileExist(path))
-                {
-                	sys.io.File.saveBytes(path, data);
-                }
-                else
-                {
-                	// Do nothing.
-                	// throw 'File already exists: $path';
-                }
-            case Ask:
-                if (doesFileExist(path))
-                {
-                    // TODO: We don't have the technology to use native popups yet.
-                    throw 'File already exists: $path';
-                }
-                else
-                {
-                    sys.io.File.saveBytes(path, data);
-                }
+                File.saveBytes(path, data);
+            default:
+                // TODO: We don't have the technology to use native popups yet.
+                if (FunkinAssets.exists(path)) throw 'File already exists: $path';
+                else File.saveBytes(path, data);
         }
         #else
         throw 'Direct file writing by path not supported on this platform.';

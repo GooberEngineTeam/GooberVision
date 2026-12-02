@@ -132,7 +132,7 @@ class SustainSplash extends funkin.game.modchart.ModchartNote
 		{
 			completed = true;
 			
-			if (__isPlayer && (ClientPrefs.noteSplashType == "Both" || ClientPrefs.noteSplashType == "Hold Covers")) playAnim('end$data', true);
+			if (__isPlayer && (ClientPrefs.noteSplashType == "Both" || ClientPrefs.noteSplashType == "Holds Only")) playAnim('end$data', true);
 			else kill();
 		}
 	}

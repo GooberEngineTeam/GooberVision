@@ -21,14 +21,24 @@ import openfl.events.MouseEvent;
 
 import funkin.input.Controls;
 
+/**
+ * Parameters for starting the `ScreenshotPlugin`.
+ */
 typedef ScreenshotPluginParams =
 {
 	?region:Rectangle,
 };
 
+/**
+ * A Flixel plugin, which renders on top of the game, and provides the functionality
+ * and visual feedback for taking screenshots.
+ */
 @:nullSafety
 class ScreenshotPlugin extends FlxBasic
 {
+	/**
+	 * Current `ScreenshotPlugin` instance
+	 */
 	public static var instance(get, never):ScreenshotPlugin;
 	
 	static var _instance:Null<ScreenshotPlugin> = null;
@@ -39,12 +49,22 @@ class ScreenshotPlugin extends FlxBasic
 		return _instance;
 	}
 	
+	/**
+	 * The folder where screenshots are saved
+	 */
 	public static final SCREENSHOT_FOLDER:String = 'screenshots';
 	
 	var region:Null<Rectangle>;
 	
+	/**
+	 * A signal fired before the screenshot is taken.
+	*/
 	public var onPreScreenshot(default, null):FlxSignal;
 	
+	/**
+	 * A signal fired after the screenshot is taken.
+	 * @param bitmap The bitmap that was captured.
+	 */
 	public var onPostScreenshot(default, null):FlxTypedSignal<Bitmap->Void>;
 	
 	static var lastWidth:Int = 0;
@@ -90,6 +110,7 @@ class ScreenshotPlugin extends FlxBasic
 		lastHeight = FlxG.height;
 		
 		flashSprite = new Sprite();
+		flashSprite.mouseEnabled = false;
 		flashSprite.alpha = 0;
 		flashBitmap = new Bitmap(new BitmapData(lastWidth, lastHeight, true, ClientPrefs.flashing ? FlxColor.WHITE : FlxColor.TRANSPARENT));
 		flashSprite.addChild(flashBitmap);
@@ -118,7 +139,7 @@ class ScreenshotPlugin extends FlxBasic
 		FlxG.signals.postStateSwitch.add(this.postStateSwitch);
 	}
 	
-	public override function update(elapsed:Float):Void
+	override public function update(elapsed:Float):Void
 	{
 		if (asyncLoop != null)
 		{
@@ -145,6 +166,11 @@ class ScreenshotPlugin extends FlxBasic
 		}
 		super.update(elapsed);
 		
+		/**
+		 * This looks scary, oh no I pressed the button but no screenshot because screenshotTakenFrame != 0!
+		 * But if you're crazy enough to have a macro that bumps into this
+		 * then you're probably also going to hit 100 screenshots real fast
+		 */
 		if (Controls.instance.SCREENSHOT && screenshotTakenFrame == 0)
 		{
 			if (FlxG.keys.pressed.SHIFT)
@@ -192,6 +218,9 @@ class ScreenshotPlugin extends FlxBasic
 		else if (screenshotTakenFrame > 0) screenshotTakenFrame++;
 	}
 	
+	/**
+	 * Initialize the screenshot plugin.
+	 */
 	public static function init():Void FlxG.plugins.addPlugin(new ScreenshotPlugin({}));
 	
 	function resizeBitmap(width:Int, height:Int):Void
@@ -202,6 +231,9 @@ class ScreenshotPlugin extends FlxBasic
 		outlineBitmap.bitmapData = new BitmapData(Std.int(lastWidth / 5) + 10, Std.int(lastHeight / 5) + 10, true, 0xFFFFFFFF);
 	}
 	
+	/**
+	 * Capture the game screen as a bitmap.
+	 */
 	public function capture():Void
 	{
 		onPreScreenshot.dispatch();
@@ -249,6 +281,9 @@ class ScreenshotPlugin extends FlxBasic
 	
 	static final CAMERA_FLASH_DURATION:Float = 0.25;
 	
+	/**
+	 * Visual and audio feedback when a screenshot is taken.
+	 */
 	function showCaptureFeedback():Void
 	{
 		if (stateChanging) return; // Flash off!
@@ -263,6 +298,9 @@ class ScreenshotPlugin extends FlxBasic
 	static final PREVIEW_FADE_OUT_DELAY:Float = 1.25; // How long the preview stays on screen.
 	static final PREVIEW_FADE_OUT_DURATION:Float = 0.3; // How long the preview takes to fade out.
 	
+	/**
+	 * Show a fancy preview for the screenshot
+	 */
 	function showFancyPreview(shot:Bitmap):Void
 	{
 		if (!ClientPrefs.fancyPreview || screenshotBeingSpammed && !ClientPrefs.flashing || stateChanging) return; // Sorry, the previews' been cancelled
@@ -353,26 +391,18 @@ class ScreenshotPlugin extends FlxBasic
 		});
 	}
 	
+	/**
+	 * This is a separate function, as running the previewsprite check
+	 * in the other one would mean you can't open the folder when the preview's hidden, lol
+	 * That, and it needs a mouse event as a parameter to work.
+	 */
 	function previewSpriteOpenScreenshotsFolder(e:MouseEvent):Void
 	{
 		if (previewSprite.alpha <= 0) return;
 		openScreenshotsFolder();
 	}
 	
-	function openScreenshotsFolder():Void FileUtil.openFolder(SCREENSHOT_FOLDER);
-	
-	// Save them, save the screenshots
-	function onWindowClose(exitCode:Int):Void
-	{
-		if (noSavingScreenshots) return; // sike
-		saveUnsavedBufferedScreenshots();
-	}
-	
-	function onWindowCrash(message:String):Void
-	{
-		if (noSavingScreenshots) return;
-		saveUnsavedBufferedScreenshots();
-	}
+	function openScreenshotsFolder():Void CoolUtil.openFolder(SCREENSHOT_FOLDER);
 	
 	static function getCurrentState():FlxState
 	{
@@ -384,6 +414,9 @@ class ScreenshotPlugin extends FlxBasic
 	
 	static function makeScreenshotPath():Void FileUtil.createDirIfNotExists(SCREENSHOT_FOLDER);
 	
+	/**
+	 * Convert a Bitmap to a PNG ByteArray to save to a file.
+	 */
 	function encode(bitmap:Bitmap):ByteArray
 	{
 		var compressor:PNGEncoderOptions = new PNGEncoderOptions();
@@ -393,9 +426,17 @@ class ScreenshotPlugin extends FlxBasic
 	var previousScreenshotName:Null<String> = null;
 	var previousScreenshotCopyNum:Int = 0;
 	
+	/**
+	 * Save the generated bitmap to a file.
+	 * @param bitmap The bitmap to save.
+	 * @param targetPath The name of the screenshot.
+	 * @param screenShotNum Used for the delay save option, to space out the saving of the images.
+	 * @param delaySave If true, the image gets saved with the screenShotNum as the delay.
+	 */
 	function saveScreenshot(bitmap:Bitmap, targetPath = "image", screenShotNum:Int = 0, delaySave:Bool = true):Void
 	{
 		makeScreenshotPath();
+
 		// Check that we're not overriding a previous image, and keep making a unique path until we can
 		if (previousScreenshotName != targetPath && previousScreenshotName != (targetPath + ' (${previousScreenshotCopyNum})'))
 		{
@@ -415,51 +456,50 @@ class ScreenshotPlugin extends FlxBasic
 			targetPath = '$SCREENSHOT_FOLDER/$newTargetPath.png';
 		}
 		
-		// TODO: Make screenshot saving work on browser.
-		// Maybe save the images into a buffer that you can download as a zip or something? That'd work
-		// Shouldn't be too hard to do something similar to the chart editor saving
-		
 		if (delaySave)
 		{ // Save the images with a delay (a timer)
 			new FlxTimer().start(screenShotNum, function(_) {
-				var pngData:ByteArray = encode(bitmap);
-				
-				if (pngData == null)
-				{
-					Logger.log('Failed to encode PNG data', WARN);
-					previousScreenshotName = null;
-					// Just in case
-					unsavedScreenshotBuffer.shift();
-					unsavedScreenshotNameBuffer.shift();
-					return;
-				}
-				else
-				{
-					Logger.log('Saving screenshot to: ' + targetPath);
-					FileUtil.writeBytesToPath(targetPath, pngData);
-					// Remove the screenshot from the unsaved buffer because we literally just saved it
-					unsavedScreenshotBuffer.shift();
-					unsavedScreenshotNameBuffer.shift();
-					if (ClientPrefs.previewOnSave) showFancyPreview(bitmap); // Only show the preview after a screenshot is saved
-				}
+				writeScreenshotFromBitmap(targetPath, bitmap, true);
 			});
 		}
 		else // Save the screenshot immediately
 		{
-			var pngData:ByteArray = encode(bitmap);
-			
-			if (pngData == null)
+			writeScreenshotFromBitmap(targetPath, bitmap, false);
+		}
+	}
+
+	function writeScreenshotFromBitmap(targetPath:String, bitmap:Bitmap, dequeue:Bool):Void
+	{
+		var pngData:ByteArray = encode(bitmap);
+
+		if (pngData == null)
+		{
+			Logger.log('Failed to encode PNG data', WARN);
+			previousScreenshotName = null;
+
+			if (dequeue)
 			{
-				Logger.log('Failed to encode PNG data', WARN);
-				previousScreenshotName = null;
-				return;
+				// Just in case
+				unsavedScreenshotBuffer.shift();
+				unsavedScreenshotNameBuffer.shift();
 			}
-			else
+
+			return;
+		}
+		else
+		{
+			Logger.log('Saving screenshot to: ' + targetPath);
+
+			FileUtil.writeBytesToPath(targetPath, pngData);
+
+			if (dequeue)
 			{
-				Logger.log('Saving screenshot to: ' + targetPath);
-				FileUtil.writeBytesToPath(targetPath, pngData);
-				if (ClientPrefs.previewOnSave) showFancyPreview(bitmap); // Only show the preview after a screenshot is saved
+				// Remove the screenshot from the unsaved buffer because we literally just saved it
+				unsavedScreenshotBuffer.shift();
+				unsavedScreenshotNameBuffer.shift();
 			}
+
+			if (ClientPrefs.previewOnSave) showFancyPreview(bitmap); // Only show the preview after a screenshot is saved
 		}
 	}
 	
@@ -470,16 +510,17 @@ class ScreenshotPlugin extends FlxBasic
 		var i:Int = 0;
 		
 		asyncLoop = new FlxAsyncLoop(screenshots.length, () -> {
-			if (screenshots[i] != null)
-			{
-				saveScreenshot(screenshots[i], screenshotNames[i], i);
-			}
+			if (screenshots[i] != null) saveScreenshot(screenshots[i], screenshotNames[i], i);
 			i++;
 		}, 1);
 		getCurrentState().add(asyncLoop);
 		if (!ClientPrefs.flashing && !ClientPrefs.previewOnSave) showFancyPreview(screenshots[screenshots.length - 1]); // show the preview for the last screenshot
 	}
 	
+	/**
+	 * Similar to the above function, but cancels the tweens, undos the mouse
+	 * and doesn't have the async loop because this is called before the state changes
+	 */
 	function saveUnsavedBufferedScreenshots():Void
 	{
 		stateChanging = true;
@@ -504,6 +545,8 @@ class ScreenshotPlugin extends FlxBasic
 			wasMouseHidden = false;
 			FlxG.mouse.visible = true;
 		}
+		
+		if (screenshotSpammedTimer != null && !screenshotSpammedTimer.finished) screenshotSpammedTimer.cancel();
 		
 		if (unsavedScreenshotBuffer[0] == null) return;
 		// There's unsaved screenshots, let's save them! (haha, get it?)
@@ -545,6 +588,12 @@ class ScreenshotPlugin extends FlxBasic
 			for (child in parent.__children)
 				parent.removeChild(child);
 		}
+
+		// flashSprite = null
+		// flashBitmap = null
+		// previewSprite = null
+		// shotPreviewBitmap = null
+		// outlineBitmap = null
 	}
 }
 #end

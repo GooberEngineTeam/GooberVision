@@ -90,16 +90,10 @@ class ClientPrefs
 	
 	#if FEATURE_NOTE_FOLLOW
 	@saveVar public static var noteCamIntensity:Float = 1.0;
-	
-	@saveVar public static var noteCamType:String = 'Simple';
 	#else
 	public static var noteCamIntensity(get, never):Float;
 
 	static function get_noteCamIntensity():Float return 0.0;
-
-	public static var noteCamType(get, never):String;
-
-	static function get_noteCamType():String return "Disabled";
 	#end
 	
 	@saveVar public static var underlayType:String = 'Lane Underlay';
@@ -230,7 +224,7 @@ class ClientPrefs
 	static function get_noteSplashes():Bool
 	{
 		Logger.log("noteSplashes is deprecated, use noteSplashType instead", WARN, false);
-		return false;
+		return (noteSplashType == "Both" || noteSplashType == "Notes Only");
 	}
 	
 	public static var pauseMusic(get, never):String;
@@ -253,8 +247,8 @@ class ClientPrefs
 	
 	static function get_camFollowsCharacters():Bool
 	{
-		Logger.log("camFollowsCharacters is deprecated, use noteCamIntensity or noteCamType instead", WARN, false);
-		return (noteCamIntensity > 0 && noteCamType != "Disabled");
+		Logger.log("camFollowsCharacters is deprecated, use noteCamIntensity instead", WARN, false);
+		return (noteCamIntensity > 0);
 	}
 	
 	// keybinds ------------------------------------------------------------------------//

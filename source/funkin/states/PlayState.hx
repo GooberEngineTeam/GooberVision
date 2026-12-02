@@ -2855,8 +2855,6 @@ class PlayState extends MusicBeatState
 	
 	public function uiChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Void->Void):Void
 	{
-		if (onComplete == null) onComplete = function(tween:FlxTween) {};
-		
 		if (uiZoomTween != null) uiZoomTween.cancel();
 
 		switch(ease.toLowerCase())

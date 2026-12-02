@@ -126,9 +126,9 @@ class VisShit
 				audioData = cast buf.data; // jank and hacky lol! kinda busted on HTML5 also!!
 				sampleRate = buf.sampleRate;
 				
-				trace('got audio buffer shit');
-				trace(sampleRate);
-				trace(buf.bitsPerSample);
+				Logger.log('got audio buffer shit');
+				Logger.log('Sample Rate: ' + sampleRate);
+				Logger.log('Bits per sample: ' + buf.bitsPerSample);
 				
 				setBuffer = true;
 				numSamples = Std.int(audioData.length / 2);

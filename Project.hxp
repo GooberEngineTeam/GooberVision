@@ -342,7 +342,7 @@ class Project extends HXProject
 		// For haxe 4.3.0 and newer disables warnings
 		setHaxedef("no-deprecation-warnings");
 
-		setHaxedef("nmv");
+		setHaxedef("gbv"); // Goober Vision define for haxelibs
 	}
 
 	/**
