@@ -364,7 +364,7 @@ class PlayField extends FlxTypedContainer<StrumNote>
 		{
 			strum.lastNote = note;
 			
-			if (field.playAnims) strum.playAnim('confirm', true);
+			if (field.playAnims && !note.isSustainNote) strum.playAnim('confirm', true);
 			
 			if (field.autoPlayed)
 			{
@@ -375,14 +375,8 @@ class PlayField extends FlxTypedContainer<StrumNote>
 				strum.resetAnim = time;
 			}
 			
-			if (note.isSustainNote)
-			{
-				strum.coyoteTime = field.holdDropLeniency;
-			}
-			else
-			{
-				note.tailState.active = true;
-			}
+			if (note.isSustainNote) strum.coyoteTime = field.holdDropLeniency;
+			else note.tailState.active = true;
 		}
 		
 		if (field.playerControls)
@@ -556,11 +550,7 @@ class PlayField extends FlxTypedContainer<StrumNote>
 	{
 		if ((ClientPrefs.noteSplashType == "Both" || ClientPrefs.noteSplashType == "Notes Only")
 			&& note != null
-			&& !note.hitCausesMiss
-			&& !note.isSustainNote
-			&& !note.noteSplashDisabled
-			&& noteSplashes
-			&& _skin?.splashesEnabled ?? true)
+			&& !note.hitCausesMiss && !note.isSustainNote && !note.noteSplashDisabled && noteSplashes && _skin?.splashesEnabled ?? true)
 		{
 			final strum:Null<StrumNote> = note.playField.members[note.noteData];
 			if (strum != null)
@@ -584,9 +574,7 @@ class PlayField extends FlxTypedContainer<StrumNote>
 	
 	public function spawnSusSplash(note:Note, isPlayer:Bool = false):SustainSplash
 	{
-		if ((ClientPrefs.noteSplashType == "Both" || ClientPrefs.noteSplashType == "Holds Only")
-			&& _skin?.sustainSplashes 
-			&& note.tail.length > 0)
+		if ((ClientPrefs.noteSplashType == "Both" || ClientPrefs.noteSplashType == "Holds Only") && _skin?.sustainSplashes && note.tail.length > 0)
 		{
 			final strum:Null<StrumNote> = note.playField.members[note.noteData];
 			if (strum != null)

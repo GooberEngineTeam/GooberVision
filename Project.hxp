@@ -30,9 +30,9 @@ class Project extends HXProject
 	 */
 
 	static final VERSION:String = "0.2.5";
-	static final TITLE:String = "Friday Night Funkin: Goober Engine";
-	static final PACKAGE_NAME:String = "me.goober.gooberEngine";
-	static final EXECUTABLE_NAME:String = "Friday Night Funkin";
+	static final TITLE:String = "Friday Night Funkin: Goober Vision";
+	static final PACKAGE_NAME:String = "me.goober.gooberVision";
+	static final EXECUTABLE_NAME:String = "GooberVision";
 	static final SOURCE_DIR:String = "source";
 	static final MAIN_CLASS:String = "Main";
 	static final COMPANY:String = "Goober";
@@ -102,7 +102,7 @@ class Project extends HXProject
 	 */
 	function flair()
 	{
-		log("Goober Engine - " + VERSION);
+		log("Goober Vision - " + VERSION);
 		log("Initializing build...");
 
 		log("Git Branch:	 " + getGitBranch());
