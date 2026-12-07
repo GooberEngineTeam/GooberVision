@@ -364,7 +364,7 @@ class PlayField extends FlxTypedContainer<StrumNote>
 		{
 			strum.lastNote = note;
 			
-			if (field.playAnims && !note.isSustainNote) strum.playAnim('confirm', true);
+			if (field.playAnims) strum.playAnim('confirm', true);
 			
 			if (field.autoPlayed)
 			{
