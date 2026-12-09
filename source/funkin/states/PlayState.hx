@@ -270,6 +270,9 @@ class PlayState extends MusicBeatState
 	private var camZoomTween:FlxTween;
 	private var uiZoomTween:FlxTween;
 
+	/**
+	 * Toggle this if you want to use the old camera movement style
+	 */
 	public var useLegacyCamera:Bool = false;
 	
 	/**
@@ -2805,11 +2808,8 @@ class PlayState extends MusicBeatState
 				}
 				else
 				{
-					camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-						onComplete: function(twn:FlxTween) {
-							if (onComplete != null) onComplete();
-						}
-					});
+					camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
+					if (onComplete != null) onComplete();
 				}
 			case 'instant':
 				if (useLegacyCamera) FlxG.camera.zoom = defaultCamZoom = zoom;
@@ -2867,11 +2867,8 @@ class PlayState extends MusicBeatState
 				}
 				else
 				{
-					uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-						onComplete: function(twn:FlxTween) {
-							if (onComplete != null) onComplete();
-						}
-					});
+					uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
+					if (onComplete != null) onComplete();
 				}
 			case 'instant':
 				if (useLegacyCamera) camHUD.zoom = defaultHudZoom = zoom;
