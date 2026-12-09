@@ -2597,7 +2597,7 @@ class PlayState extends MusicBeatState
 		callHUDFunc(hud -> hud.onEvent(eventName, value1, value2));
 	}
 
-	public function focusCamera(target:String = 'boyfriend', X:Float = 0, Y:Float = 0, Time:Float = 1, ease:String = 'linear', lockPos:Bool = true, ?onComplete:Void->Void)
+	public function focusCamera(target:String = 'boyfriend', X:Float = 0, Y:Float = 0, Time:Float = 1, ease:String = 'classic', lockPos:Bool = true, ?onComplete:Void->Void)
 	{
 		if (camFollow == null) return; 
 		
@@ -2791,7 +2791,7 @@ class PlayState extends MusicBeatState
 		if (lockPosition) isCameraOnForcedPos = true;
 	}
 	
-	public function camChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Void->Void):Void
+	public function camChangeZoom(zoom:Float, time:Float, ?ease:String = 'classic', ?onComplete:Void->Void):Void
 	{
 		if (camZoomTween != null) camZoomTween.cancel();
 
@@ -2853,7 +2853,7 @@ class PlayState extends MusicBeatState
 		}
 	}
 	
-	public function uiChangeZoom(zoom:Float, time:Float, ?ease:String = 'linear', ?onComplete:Void->Void):Void
+	public function uiChangeZoom(zoom:Float, time:Float, ?ease:String = 'classic', ?onComplete:Void->Void):Void
 	{
 		if (uiZoomTween != null) uiZoomTween.cancel();
 
