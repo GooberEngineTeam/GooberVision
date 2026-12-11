@@ -343,7 +343,7 @@ class OLDChartEditorState extends MusicBeatState
 		// var eventIcon:FlxSprite = new FlxSprite(-GRID_SIZE - 5, -90).loadGraphic(Paths.image('eventArrow'));
 		leftIcon = new HealthIcon(bfIcon);
 		rightIcon = new HealthIcon(dadIcon);
-		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/camera'));
+		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/camera'));
 		
 		// eventIcon.setGraphicSize(30, 30);
 		
@@ -523,7 +523,7 @@ class OLDChartEditorState extends MusicBeatState
 		littleDad.scrollFactor.set();
 		littleDad.camera = camHUD;
 		
-		littleStage = new FlxSprite().loadGraphic(Paths.image('editors/friends/${isInfry ? "stage" : 'platform'}'));
+		littleStage = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/friends/${isInfry ? "stage" : 'platform'}'));
 		littleStage.scrollFactor.set();
 		littleStage.scale.set(littleDad.scale.x, littleDad.scale.x);
 		littleStage.updateHitbox();
@@ -3496,7 +3496,7 @@ class OLDChartEditorState extends MusicBeatState
 		}
 		else
 		{ // Event note
-			note.loadGraphic(Paths.image('editors/eventArrow'));
+			note.loadGraphic(Paths.image('editors/chartEditor/eventArrow'));
 			note.eventName = getEventName(i[1]);
 			note.eventLength = i[1].length;
 			if (i[1].length < 2)

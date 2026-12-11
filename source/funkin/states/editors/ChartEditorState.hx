@@ -427,7 +427,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		leftIcon.frameCount = CharacterParser.fetchInfo(song.player1).icon_count;
 		rightIcon = new HealthIcon(dadIcon);
 		rightIcon.frameCount = CharacterParser.fetchInfo(song.player2).icon_count;
-		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/camera'));
+		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/camera'));
 		
 		// eventIcon.setGraphicSize(30, 30);
 		
@@ -557,7 +557,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		littleDad.scrollFactor.set();
 		littleDad.camera = camHUD;
 		
-		littleStage = new FlxSprite().loadGraphic(Paths.image('editors/friends/${isInfry ? "stage" : 'platform'}'));
+		littleStage = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/friends/${isInfry ? "stage" : 'platform'}'));
 		littleStage.scrollFactor.set();
 		littleStage.scale.set(littleDad.scale.x, littleDad.scale.x);
 		littleStage.updateHitbox();
@@ -2169,7 +2169,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		}
 		else
 		{ // Event note
-			note.loadGraphic(Paths.image('editors/eventArrow'));
+			note.loadGraphic(Paths.image('editors/chartEditor/eventArrow'));
 			note.eventName = getEventName(i[1]);
 			note.eventLength = i[1].length;
 			if (i[1].length < 2)

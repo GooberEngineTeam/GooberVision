@@ -88,7 +88,7 @@ class WIPNoteSkinEditor extends UIState
 		camHUD.bgColor = 0x0;
 		setMode(RECEPTORS);
 		
-		bg = new FlxSprite().loadGraphic(Paths.image('editors/notesbg'));
+		bg = new FlxSprite().loadGraphic(Paths.image('editors/noteSkinEditor/notesbg'));
 		bg.setGraphicSize(1280);
 		bg.updateHitbox();
 		bg.screenCenter();
@@ -97,7 +97,7 @@ class WIPNoteSkinEditor extends UIState
 		bg.camera = camBG;
 		add(bg);
 		
-		scrollingBG = new FlxBackdrop(Paths.image('editors/arrowloop'));
+		scrollingBG = new FlxBackdrop(Paths.image('editors/noteSkinEditor/arrowloop'));
 		scrollingBG.setGraphicSize(1280 * 2);
 		scrollingBG.updateHitbox();
 		scrollingBG.screenCenter();
