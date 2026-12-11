@@ -262,7 +262,6 @@ class PlayState extends MusicBeatState
 	var camFollow:FlxObject;
 	
 	var camFollowOffset:FlxPoint;
-	var camFollowOffsetTween:FlxTween;
 	
 	var camFollowPoint:FlxPoint;
 	var camFollowTween:FlxTween;
@@ -2762,14 +2761,8 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			if (camFollowOffsetTween != null) camFollowOffsetTween.cancel();
-			
-			camFollowOffsetTween = FlxTween.tween(camFollowOffset, {x: displacement.x, y: displacement.y}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-				onComplete: function(twn:FlxTween)
-				{
-					camFollowOffsetTween = null;
-				}
-			});
+			camFollowOffset.x = FlxMath.lerp(camFollowOffset.x, displacement.x, (.04 * cameraSpeed));
+			camFollowOffset.y = FlxMath.lerp(camFollowOffset.y, displacement.y, (.04 * cameraSpeed));
 		}
 			
 		displacement.putWeak();
