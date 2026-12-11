@@ -262,9 +262,9 @@ class Mods
 		{
 			if (mod.trim().length < 1) continue;
 			
-			var dat = mod.split("|");
+			var dat = mod.split("=");
 			list.all.push(dat[0]);
-			if (dat[1] == "1") list.enabled.push(dat[0]);
+			if (dat[1] == "true") list.enabled.push(dat[0]);
 			else list.disabled.push(dat[0]);
 		}
 		#end
@@ -289,7 +289,7 @@ class Mods
 		}
 		for (mod in CoolUtil.coolTextFile('modsList.txt'))
 		{
-			var dat:Array<String> = mod.split("|");
+			var dat:Array<String> = mod.split("=");
 			var folder:String = dat[0];
 			if (folder.trim().length > 0
 				&& FileSystem.exists(Paths.mods(folder))
@@ -297,7 +297,7 @@ class Mods
 				&& !added.contains(folder) && folder != top)
 			{
 				added.push(folder);
-				list.push({folder: folder, enabled: (dat[1] == "1")});
+				list.push({folder: folder, enabled: (dat[1] == "true")});
 			}
 		}
 		// Scan for folders that aren't on modsList.txt yet
@@ -331,7 +331,7 @@ class Mods
 		for (values in list)
 		{
 			if (fileStr.length > 0) fileStr += '\n';
-			fileStr += values.folder + '|' + (values.enabled ? '1' : '0');
+			fileStr += values.folder + '=' + (values.enabled ? 'true' : 'false');
 		}
 		File.saveContent('modsList.txt', fileStr);
 		#end

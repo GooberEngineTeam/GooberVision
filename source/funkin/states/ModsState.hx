@@ -39,8 +39,8 @@ class ModsState extends MusicBeatState
 		
 		for (i in CoolUtil.coolTextFile('modsList.txt'))
 		{
-			var name = StringTools.replace(StringTools.replace(i, '|1', ''), '|0', '');
-			var e = StringTools.contains(i, '|1');
+			var name = StringTools.replace(StringTools.replace(i, '=true', ''), '=false', '');
+			var e = StringTools.contains(i, '=true');
 			
 			var type = {folder: name, enabled: e};
 			modList.push(type);
@@ -204,7 +204,7 @@ class ModsState extends MusicBeatState
 		for (values in modList)
 		{
 			if (fileStr.length > 0) fileStr += '\n';
-			fileStr += values.folder + '|' + (values.enabled ? '1' : '0');
+			fileStr += values.folder + '=' + (values.enabled ? 'true' : 'false');
 		}
 		
 		FlxG.sound.play(Paths.sound("cancelMenu"));
@@ -239,7 +239,7 @@ class ModsState extends MusicBeatState
 		{
 			if (StringTools.contains(i, mod))
 			{
-				var e = StringTools.contains(i, '|1');
+				var e = StringTools.contains(i, '=true');
 				return e;
 			}
 		}
