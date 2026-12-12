@@ -38,13 +38,6 @@ class Project extends HXProject
 	static final COMPANY:String = "Goober";
 
 	/**
-	 * BUILD SCRIPTS
-	 */
-
-	static final PREBUILD_HX:String = "scripts/Prebuild.hx";
-	static final POSTBUILD_HX:String = "scripts/Postbuild.hx";
-
-	/**
 	 * ENGINE CONFIGS
 	 * Inverse feature flags are automatically populated.
 	 */
@@ -125,10 +118,6 @@ class Project extends HXProject
 		this.app.file = EXECUTABLE_NAME;
 
 		this.sources.push(SOURCE_DIR);
-
-		// Run a script before and after building.
-		this.preBuildCallbacks.push(buildHaxeCLICommand(PREBUILD_HX));
-		this.postBuildCallbacks.push(buildHaxeCLICommand(POSTBUILD_HX));
 
 		this.window.fps = 60;
 		this.window.width = 1280;
