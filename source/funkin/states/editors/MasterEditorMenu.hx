@@ -16,6 +16,7 @@ class MasterEditorMenu extends MusicBeatState
 	var options:Array<String> = [
 		'Chart Editor',
 		'Character Editor',
+		'Stage Editor (Unfinished)',
 		'Note Skin Editor',
 		'Chart Converter',
 		'Metadata Editor',
@@ -111,6 +112,8 @@ class MasterEditorMenu extends MusicBeatState
 					FlxG.switchState(() -> new CharacterEditorState(Character.DEFAULT_CHARACTER, false));
 				// case 'Note Skin Editor':
 					// 	FlxG.switchState(() -> new NoteSkinEditor('default'));
+				case 'Stage Editor (Unfinished)':
+					FlxG.switchState(() -> new StageEditorState('stage'));
 				case 'Chart Converter':
 					FlxG.switchState(() -> new ChartConverterState());
 				case 'Metadata Editor':

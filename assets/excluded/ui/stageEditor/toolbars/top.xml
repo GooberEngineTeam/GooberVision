@@ -1,0 +1,34 @@
+<menubar id="_menuBar" width="100%" height="40" horizontalAlign='right'>
+    <spacer width="50%"/>
+    
+    <label text="Player 1:" verticalAlign="center" />
+    <dropdown width="150" searchable="true" searchPrompt="bf" id="bfDropdown">
+        <data> <item text="bf"/> </data>
+    </dropdown>
+
+    <label text="Player 2:" verticalAlign="center" />
+    <dropdown width="150" searchable="true" searchPrompt="dad" id="dadDropdown">
+        <data> <item text="dad"/> </data>
+    </dropdown>
+
+    <label text="Girlfriend:" verticalAlign="center" />
+    <dropdown width="150" searchable="true" searchPrompt="gf" id="gfDropdown">
+        <data> <item text="gf"/> </data>
+    </dropdown>
+
+    <spacer width="1" />
+    <rule direction="vertical" width="20" height= "30" />
+    <spacer width="1" />
+
+    <label text="Stage:" verticalAlign="center" />
+    <dropdown width="150" searchable="true" searchPrompt="gf" id="stageDropdown">
+        <data> <item text="stage"/> </data>
+    </dropdown>
+
+    <spacer width="1" />
+    <rule direction="vertical" width="20" height= "30" />
+    <spacer width="1" />
+
+    <button allowFocus="false" id="loadTemplateButton" text="Load Template" style="background-color: #a01926;" verticalAlign="center"/>
+    <button allowFocus="false" id="saveStageButton" text="Save Stage" style="background-color: #156015;" verticalAlign="center"/>
+</menubar>

@@ -15,6 +15,7 @@ class CharacterGroup extends FlxSpriteGroup
 	public var type:CharacterType;
 	public var gfCheck:Bool = false;
 	public var map:Map<String, Character> = new Map();
+	public var isEditor:Bool = false;
 	
 	public function new(x:Float = 0, y:Float = 0, _type:CharacterType)
 	{
@@ -51,10 +52,13 @@ class CharacterGroup extends FlxSpriteGroup
 		{
 			// re-setting playfield owner just in case
 			var checkFields:Array<Bool> = [];
-			if (PlayState.instance != null && PlayState.instance.playFields != null)
+			if (!isEditor)
 			{
-				for (field in PlayState.instance.playFields.members)
-					checkFields.push(field.owner == parent);
+				if (PlayState.instance != null && PlayState.instance.playFields != null)
+				{
+					for (field in PlayState.instance.playFields.members)
+						checkFields.push(field.owner == parent);
+				}
 			}
 			
 			final old = parent;
@@ -66,9 +70,12 @@ class CharacterGroup extends FlxSpriteGroup
 			parent = map.get(name);
 			parent.alpha = lastAlpha;
 			
-			for (field in PlayState.instance.playFields.members)
+			if (!isEditor)
 			{
-				if (checkFields[field.ID]) field.owner = parent;
+				for (field in PlayState.instance.playFields.members)
+				{
+					if (checkFields[field.ID]) field.owner = parent;
+				}
 			}
 		}
 		

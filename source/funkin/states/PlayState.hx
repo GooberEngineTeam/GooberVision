@@ -503,6 +503,7 @@ class PlayState extends MusicBeatState
 	// Debug buttons
 	var debugKeysChart:Array<FlxKey>;
 	var debugKeysCharacter:Array<FlxKey>;
+	var debugKeysStage:Array<FlxKey>;
 	
 	// public var controlHoldArray:Array<Dynamic>;
 	
@@ -608,6 +609,7 @@ class PlayState extends MusicBeatState
 		
 		debugKeysChart = ClientPrefs.copyKey(ClientPrefs.keyBinds.get('debug_1'));
 		debugKeysCharacter = ClientPrefs.copyKey(ClientPrefs.keyBinds.get('debug_2'));
+		debugKeysStage = ClientPrefs.copyKey(ClientPrefs.keyBinds.get('debug_3'));
 		PauseSubState.songName = null; // Reset to default
 		
 		songStartCallback = startCountdown;
@@ -1806,6 +1808,8 @@ class PlayState extends MusicBeatState
 			if (FlxG.keys.anyJustPressed(debugKeysChart)) openChartEditor();
 			
 			if (FlxG.keys.anyJustPressed(debugKeysCharacter)) openCharacterEditor();
+
+			if (FlxG.keys.anyJustPressed(debugKeysStage)) openStageEditor();
 		}
 		
 		if (healthBounds.max > healthBounds.min && health > healthBounds.max) health = healthBounds.max;
@@ -2164,6 +2168,19 @@ class PlayState extends MusicBeatState
 		FlxG.switchState(() -> new CharacterEditorState(SONG.player2, true));
 		
 		if (automatedDiscord) DiscordClient.changePresence("Character Editor", null, null, true);
+	}
+
+	function openStageEditor():Void
+	{
+		if (useLegacyCamera) FlxG.camera.followLerp = 0;
+		
+		persistentUpdate = false;
+		paused = true;
+		CoolUtil.cancelMusicFadeTween();
+		
+		FlxG.switchState(() -> new StageEditorState(SONG.stage, SONG.player1, SONG.player2, SONG.gfVersion, true));
+		
+		if (automatedDiscord) DiscordClient.changePresence("Stage Editor", null, null, true);
 	}
 	
 	public function updateScoreBar(miss:Bool = false):Void

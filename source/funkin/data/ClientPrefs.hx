@@ -275,6 +275,7 @@ class ClientPrefs
 		'volume_down' => [NUMPADMINUS, MINUS],
 		'debug_1' => [SEVEN, NONE],
 		'debug_2' => [EIGHT, NONE],
+		'debug_3' => [NINE, NONE],
 		'soft_reload' => [F5, NONE],
 		'hard_reload' => [F6, NONE],
 		'switch_debug_display' => [F3, NONE]

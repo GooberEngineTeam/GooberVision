@@ -86,6 +86,7 @@ class ControlsSubState extends MusicBeatSubstate
 		DEBUG_GROUP = [
 			{label: "Chart", action: "debug_1"},
 			{label: "Char", action: "debug_2"},
+			{label: "Stage", action: "debug_3"},
 			{label: "Debug Display", action: SWITCH_DEBUG_DISPLAY},
 			{label: "Soft Reload", action: SOFT_RELOAD},
 			{label: "Hard Reload", action: HARD_RELOAD},
