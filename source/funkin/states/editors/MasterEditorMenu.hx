@@ -91,29 +91,14 @@ class MasterEditorMenu extends MusicBeatState
 	
 	override function update(elapsed:Float)
 	{
-		if (controls.UI_UP_P)
-		{
-			changeSelection(-1);
-		}
-		if (controls.UI_DOWN_P)
-		{
-			changeSelection(1);
-		}
+		if (controls.UI_UP_P) changeSelection(-1);
+		if (controls.UI_DOWN_P) changeSelection(1);
 		#if MODS_ALLOWED
-		if (controls.UI_LEFT_P)
-		{
-			changeDirectory(-1);
-		}
-		if (controls.UI_RIGHT_P)
-		{
-			changeDirectory(1);
-		}
+		if (controls.UI_LEFT_P) changeDirectory(-1);
+		if (controls.UI_RIGHT_P) changeDirectory(1);
 		#end
 		
-		if (controls.BACK)
-		{
-			FlxG.switchState(() -> new MainMenuState());
-		}
+		if (controls.BACK) FlxG.switchState(() -> new MainMenuState());
 		
 		if (controls.ACCEPT)
 		{
@@ -121,7 +106,7 @@ class MasterEditorMenu extends MusicBeatState
 			switch (options[curSelected])
 			{
 				case 'Chart Editor': // felt it would be cool maybe
-					FlxG.switchState(OLDChartEditorState.new);
+					FlxG.switchState(() -> new OLDChartEditorState());
 				case 'Character Editor':
 					FlxG.switchState(() -> new CharacterEditorState(Character.DEFAULT_CHARACTER, false));
 				// case 'Note Skin Editor':
@@ -138,7 +123,7 @@ class MasterEditorMenu extends MusicBeatState
 				case 'Menu Character Editor':
 					FlxG.switchState(() -> new MenuCharacterEditorState());
 				case "New Chart Editor (Unfinished)":
-					FlxG.switchState(ChartEditorState.new);
+					FlxG.switchState(() -> new ChartEditorState());
 			}
 			if (muteMusic)
 			{

@@ -76,7 +76,7 @@ class OurLittleFriend extends FlxSprite
 	public function new(char:String)
 	{
 		super();
-		final basePath = 'images/editors/friends/$char';
+		final basePath = 'images/editors/chartEditor/friends/$char';
 		if (FunkinAssets.exists(Paths.getCorePath('$basePath.png')))
 		{
 			frames = Paths.getSparrowAtlas(basePath.substr(basePath.indexOf('/') + 1));
@@ -466,7 +466,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		strumLine = new FlxSprite(0, 50).makeGraphic(Std.int(GRID_SIZE * ((song.keys * song.lanes) + 1)), 4);
 		add(strumLine);
 		
-		quant = cast new AttachedSprite().loadAtlasFrames(Paths.getAtlasFrames('editors/chart_quant'));
+		quant = cast new AttachedSprite().loadAtlasFrames(Paths.getAtlasFrames('editors/chartEditor/chart_quant'));
 		quant.animation.addByPrefix('q', 'chart_quant', 0, false);
 		quant.animation.play('q', true, false, 0);
 		quant.attachedNode.tracked = strumLine;

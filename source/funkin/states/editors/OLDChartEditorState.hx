@@ -393,7 +393,7 @@ class OLDChartEditorState extends MusicBeatState
 		strumLine = new FlxSprite(0, 50).makeGraphic(Std.int(GRID_SIZE * ((_song.keys * _song.lanes) + 1)), 4);
 		add(strumLine);
 		
-		quant = cast new AttachedSprite().loadAtlasFrames(Paths.getAtlasFrames('editors/chart_quant'));
+		quant = cast new AttachedSprite().loadAtlasFrames(Paths.getAtlasFrames('editors/chartEditor/chart_quant'));
 		quant.animation.addByPrefix('q', 'chart_quant', 0, false);
 		quant.animation.play('q', true, false, 0);
 		quant.attachedNode.tracked = strumLine;

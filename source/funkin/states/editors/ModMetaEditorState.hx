@@ -30,12 +30,16 @@ class ModMetaEditorState extends UIState
 
 	var isTextFieldFocused:Bool = false;
 
-	public function new(shitFuck:String)
+	var goToModMenu:Bool = false;
+
+	public function new(shitFuck:String, goToModMenu:Bool = false)
 	{
 		super();
 		
 		modPackName = shitFuck;
 		modPack = Mods.getPack(shitFuck);
+
+		this.goToModMenu = goToModMenu;
 	}
 	
 	override function create()
@@ -136,9 +140,8 @@ class ModMetaEditorState extends UIState
 		
 		if (FlxG.keys.justPressed.ESCAPE)
 		{
-			FlxG.switchState(() -> {
-				new funkin.states.ModsState();
-			});
+			if (goToModMenu) FlxG.switchState(() -> new ModsState());
+			else FlxG.switchState(() -> new MasterEditorMenu());
 		}
 	}
 

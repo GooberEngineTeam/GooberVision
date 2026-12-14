@@ -1,9 +1,11 @@
 package funkin.states;
 
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.input.keyboard.FlxKey;
 import flixel.text.FlxText;
 
-import funkin.scripting.ScriptedState;
-import funkin.objects.CheckboxThingie;
+import funkin.objects.ScrollingText;
+import funkin.states.editors.ModMetaEditorState;
 
 typedef ModData =
 {
@@ -13,20 +15,24 @@ typedef ModData =
 
 class ModsState extends MusicBeatState
 {
+	final debugKeys:Array<FlxKey> = ClientPrefs.copyKey(ClientPrefs.keyBinds.get('debug_1'));
+	
 	var bg:FlxSprite;
 	var txtbox:FlxSprite;
-	var listtxt:FlxText;
+	var listtxt:FlxTypedGroup<ScrollingText>;
 	var box:FlxSprite;
 	var description:FlxText;
 	var checkbox:FlxSprite;
-	var name:FlxText;
+	var name:ScrollingText;
 	var icon:FlxSprite;
+	
+	var selectorArrow:FlxText;
+	var indicator:FlxText;
+	var warnText:FlxText;
 	
 	var modList:Array<ModData> = [];
 	var curDir:Int = 0;
 	var reset:Bool = false;
-
-	var editButton:FlxSprite;
 	
 	public static var topMod:String = '';
 	
@@ -35,12 +41,12 @@ class ModsState extends MusicBeatState
 	override function create()
 	{
 		modList = [];
-		FunkinSound.playMusic(Paths.music("freakyMenu"));
+		if (FlxG.sound.music == null) FunkinSound.playMusic(Paths.music("freakyMenu"));
 		
 		for (i in CoolUtil.coolTextFile('modsList.txt'))
 		{
-			var name = StringTools.replace(StringTools.replace(i, '=true', ''), '=false', '');
-			var e = StringTools.contains(i, '=true');
+			var name = StringTools.replace(StringTools.replace(i, '|1', ''), '|0', '');
+			var e = StringTools.contains(i, '|1');
 			
 			var type = {folder: name, enabled: e};
 			modList.push(type);
@@ -61,40 +67,60 @@ class ModsState extends MusicBeatState
 		txtbox.screenCenter(Y);
 		add(txtbox);
 		
-		listtxt = new FlxText(txtbox.x, txtbox.y);
-		listtxt.setFormat(Paths.DEFAULT_FONT, 18, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		listtxt.text = 'poo';
+		listtxt = new FlxTypedGroup<ScrollingText>();
 		add(listtxt);
+
+		for (i in 0...modList.length)
+		{
+			var modFolderName:ScrollingText = new ScrollingText(txtbox.x + 5, txtbox.y + 5 + (15 * i), modList[i].folder, 18);
+			modFolderName.setFormat(Paths.DEFAULT_FONT, 18, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			modFolderName.ID = i;
+			listtxt.add(modFolderName);
+		}
+
+		selectorArrow = new FlxText(205, 250, "<", 18);
+		selectorArrow.setFormat(Paths.DEFAULT_FONT, 18, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(selectorArrow);
 		
 		box = new FlxSprite().loadGraphic(Paths.image("menus/mods/menubox"));
 		// box.scale.set(1.3, 1.3);
 		box.updateHitbox();
-		box.screenCenter();
+		box.screenCenter().x += 125;
 		add(box);
 		
-		name = new FlxText();
-		name.setFormat(Paths.DEFAULT_FONT, 40, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		name.text = 'Test Mod';
+		name = new ScrollingText(402, 135, 'Test Mod', 40);
+		name.setFormat(Paths.DEFAULT_FONT, 40, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		name.clipWidth = 475;
+		name.delay = 2;
 		add(name);
+
+		indicator = new FlxText(875, 135, 0, '[1/1]', 40);
+		indicator.setFormat(Paths.DEFAULT_FONT, 40, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(indicator);
 		
 		description = new FlxText();
-		description.setFormat(Paths.DEFAULT_FONT, 28, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		description.setFormat(Paths.DEFAULT_FONT, 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		description.fieldWidth = box.width - 20;
 		add(description);
 		
-		icon = new FlxSprite().loadGraphic(Paths.image('icon64'));
+		icon = new FlxSprite().loadGraphic(Paths.image('branding/icon/icon64'));
 		add(icon);
 		
-		checkbox = new FlxSprite(1000, 110).loadGraphic(Paths.image("menus/mods/menucheck1"));
+		checkbox = new FlxSprite(1000, 110);
+		checkbox.frames = Paths.getSparrowAtlas("menus/mods/checkbox");
+		checkbox.animation.addByPrefix("enabled", "enabled");
+		checkbox.animation.addByPrefix("disabled", "disabled");
 		checkbox.scale.set(0.625, 0.625);
 		checkbox.updateHitbox();
 		add(checkbox);
 		
+		warnText = new FlxText(340, 565, box.width, "WARNING: Game will reset upon closing this menu!!!");
+		warnText.setFormat(Paths.DEFAULT_FONT, 15, FlxColor.YELLOW, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		warnText.borderSize = 1.25;
+		add(warnText);
+
 		add(new FlxSprite().loadGraphic(Paths.image("menus/mods/menuborder1")));
 		add(new FlxSprite(685, 645).loadGraphic(Paths.image("menus/mods/menuborder2")));
-
-		editButton = new FlxSprite(1100, 625).loadGraphic(Paths.image("menus/mods/menuedit"));
-		add(editButton);
 		
 		changeDir(0);
 
@@ -105,16 +131,14 @@ class ModsState extends MusicBeatState
 	
 	override public function update(elapsed:Float)
 	{
-		if (controls.UI_UP_P)
+		warnText.visible = reset ? true : false;
+		
+		if (controls.UI_UP_P || controls.UI_DOWN_P)
 		{
-			changeDir(-1);
-			FlxG.sound.play(Paths.sound("scrollMenu"));
+			FunkinSound.play(Paths.sound('scrollMenu'));
+			changeDir(controls.UI_UP_P ? -1 : 1);
 		}
-		if (controls.UI_DOWN_P)
-		{
-			changeDir(1);
-			FlxG.sound.play(Paths.sound("scrollMenu"));
-		}
+		
 		if (controls.ACCEPT) toggleMod();
 		
 		if (FlxG.keys.justPressed.TAB) makeTopMod(modList[curDir]);
@@ -129,21 +153,12 @@ class ModsState extends MusicBeatState
 				
 				TitleState.initialized = false;
 				TitleState.closedState = false;
-				FlxG.switchState(() -> {
-					new Init();
-				});
+				FlxG.switchState(() -> new Init());
 			}
-			else FlxG.switchState(() -> {
-				new MainMenuState();
-			});
+			else FlxG.switchState(() -> new MainMenuState());
 		}
 
-		if (FlxG.mouse.overlaps(editButton) && FlxG.mouse.justPressed)
-		{
-			FlxG.switchState(() -> {
-				new funkin.states.editors.ModMetaEditorState(modList[curDir].folder);
-			});
-		}
+		if (FlxG.keys.anyJustPressed(debugKeys)) FlxG.switchState(() -> new ModMetaEditorState(modList[curDir].folder, true));
 
 		super.update(elapsed);
 	}
@@ -158,9 +173,6 @@ class ModsState extends MusicBeatState
 		
 		Mods.currentModDirectory = modList[curDir].folder;
 		
-		box.screenCenter(X);
-		box.x += 125;
-		
 		var iPath = pack == null ? Paths.image("branding/icon/fallback") : Paths.image(pack.iconFile);
 		if (iPath == null) iPath = Paths.image("branding/icon/fallback");
 		icon.loadGraphic(iPath);
@@ -169,18 +181,20 @@ class ModsState extends MusicBeatState
 		icon.updateHitbox();
 		icon.setPosition(box.x + 15, box.y);
 		
-		name.text = (pack == null ? modList[curDir].folder : pack.name) + ' [' + (curDir + 1) + '/' + modList.length + ']';
-		name.setPosition(icon.x + icon.width + 10, icon.y + (icon.height - name.height) / 2);
+		name.text = (pack == null ? modList[curDir].folder : pack.name);
+		name.resetText();
+		if (name.tooLong) name.initMove();
+
+		indicator.text = '[${(curDir + 1)}/${modList.length}]';
 		
 		var text = (pack == null || (pack.description == null || pack.description == "")) ? "No description provided." : pack.description;
 		
 		description.text = text;
 		description.setPosition(box.x + 10, box.y + 65);
 		
-		var daValue = isModEnabled(modList[curDir].folder) ? ("menus/mods/menucheck2") : ("menus/mods/menucheck1");
-		checkbox.loadGraphic(Paths.image(daValue));
-		checkbox.y = daValue == 'menus/mods/menucheck2' ? 104 : 127;
-		
+		var daValue:String = isModEnabled(modList[curDir].folder) ? "enabled" : "disabled";
+		checkbox.animation.play(daValue);
+
 		handleListTxt();
 	}
 	
@@ -190,9 +204,8 @@ class ModsState extends MusicBeatState
 		
 		mod.enabled = !mod.enabled;
 		
-		var daValue = mod.enabled ? ("menus/mods/menucheck2") : ("menus/mods/menucheck1");
-		checkbox.loadGraphic(Paths.image(daValue));
-		checkbox.y = daValue == 'menus/mods/menucheck2' ? 104 : 127;
+		var daValue:String = mod.enabled ? "enabled" : "disabled";
+		checkbox.animation.play(daValue);
 		
 		if (!mod.enabled && mod.folder == topMod)
 		{
@@ -204,7 +217,7 @@ class ModsState extends MusicBeatState
 		for (values in modList)
 		{
 			if (fileStr.length > 0) fileStr += '\n';
-			fileStr += values.folder + '=' + (values.enabled ? 'true' : 'false');
+			fileStr += values.folder + '|' + (values.enabled ? '1' : '0');
 		}
 		
 		FlxG.sound.play(Paths.sound("cancelMenu"));
@@ -239,7 +252,7 @@ class ModsState extends MusicBeatState
 		{
 			if (StringTools.contains(i, mod))
 			{
-				var e = StringTools.contains(i, '=true');
+				var e = StringTools.contains(i, '|1');
 				return e;
 			}
 		}
@@ -260,16 +273,12 @@ class ModsState extends MusicBeatState
 	
 	function handleListTxt()
 	{
-		listtxt.setPosition(txtbox.x + 5, txtbox.y + 5);
-		listtxt.text = '';
+		selectorArrow.y = listtxt.members[curDir].y;
 		
-		for (i in modList)
+		for (i in 0...modList.length)
 		{
-			var fuckString = (i.folder == topMod ? ' [TOP]' : '');
-			if (i.folder == modList[curDir].folder) fuckString += ' <\n';
-			else fuckString += '\n';
-			
-			listtxt.text += i.folder + fuckString;
+			if (listtxt.members[i].text == topMod) listtxt.members[i].color = FlxColor.YELLOW;
+			else listtxt.members[i].color = (listtxt.members[i].text == modList[i].folder && modList[i].enabled) ? FlxColor.LIME : FlxColor.WHITE;
 		}
 	}
 }

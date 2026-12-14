@@ -202,7 +202,7 @@ class PsychHUD extends BaseHUD
 
 	function updateHealthBar()
 	{
-		healthLerp = FlxMath.lerp(healthLerp, parent.health, .2 / (ClientPrefs.framerate / 60));
+		healthLerp = FlxMath.lerp(healthLerp, parent.health, 0.15);
 	}
 	
 	public function reloadHealthBarColors()
