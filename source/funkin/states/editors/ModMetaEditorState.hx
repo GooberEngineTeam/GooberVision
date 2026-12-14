@@ -30,16 +30,12 @@ class ModMetaEditorState extends UIState
 
 	var isTextFieldFocused:Bool = false;
 
-	var goToModMenu:Bool = false;
-
-	public function new(shitFuck:String, goToModMenu:Bool = false)
+	public function new(shitFuck:String)
 	{
 		super();
 		
 		modPackName = shitFuck;
 		modPack = Mods.getPack(shitFuck);
-
-		this.goToModMenu = goToModMenu;
 	}
 	
 	override function create()
@@ -138,11 +134,7 @@ class ModMetaEditorState extends UIState
 			FlxG.sound.volumeUpKeys = [];
 		}
 		
-		if (FlxG.keys.justPressed.ESCAPE)
-		{
-			if (goToModMenu) FlxG.switchState(() -> new ModsState());
-			else FlxG.switchState(() -> new MasterEditorMenu());
-		}
+		if (FlxG.keys.justPressed.ESCAPE) FlxG.switchState(() -> new ModsState());
 	}
 
 	function bindDialog()

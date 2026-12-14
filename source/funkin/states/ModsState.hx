@@ -37,6 +37,13 @@ class ModsState extends MusicBeatState
 	public static var topMod:String = '';
 	
 	var topModIndex:Int = 0;
+
+	var goToMainMenu:Bool = true;
+
+	public function new(goToMainMenu:Bool = true)
+	{
+		this.goToMainMenu = goToMainMenu;
+	}
 	
 	override function create()
 	{
@@ -155,10 +162,14 @@ class ModsState extends MusicBeatState
 				TitleState.closedState = false;
 				FlxG.switchState(() -> new Init());
 			}
-			else FlxG.switchState(() -> new MainMenuState());
+			else
+			{
+				if (goToMainMenu) FlxG.switchState(() -> new MainMenuState());
+				else FlxG.switchState(() -> new MasterEditorMenu());
+			}
 		}
 
-		if (FlxG.keys.anyJustPressed(debugKeys)) FlxG.switchState(() -> new ModMetaEditorState(modList[curDir].folder, true));
+		if (FlxG.keys.anyJustPressed(debugKeys)) FlxG.switchState(() -> new ModMetaEditorState(modList[curDir].folder));
 
 		super.update(elapsed);
 	}

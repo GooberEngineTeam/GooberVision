@@ -117,7 +117,7 @@ class MasterEditorMenu extends MusicBeatState
 					openSubState(new SongMetaEditor());
 					persistentUpdate = false; // makes it so you can't scroll through the options while in this substate
 				case 'Mods Manager':
-					FlxG.switchState(() -> new ModsState());
+					FlxG.switchState(() -> new ModsState(false));
 				case 'Week Editor':
 					FlxG.switchState(() -> new WeekEditorState());
 				case 'Menu Character Editor':

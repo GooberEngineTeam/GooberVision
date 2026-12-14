@@ -126,10 +126,7 @@ class MainMenuState extends MusicBeatState
 		
 		if (!canInteract)
 		{
-			if (FlxG.keys.justPressed.TAB)
-			{
-				FlxG.switchState(ModsState.new);
-			}
+			if (FlxG.keys.justPressed.TAB) FlxG.switchState(() -> new ModsState());
 			
 			if (controls.UI_UP_P || controls.UI_DOWN_P)
 			{
