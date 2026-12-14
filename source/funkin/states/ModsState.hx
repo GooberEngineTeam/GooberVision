@@ -6,6 +6,7 @@ import flixel.text.FlxText;
 
 import funkin.objects.ScrollingText;
 import funkin.states.editors.ModMetaEditorState;
+import funkin.states.editors.MasterEditorMenu;
 
 typedef ModData =
 {
@@ -43,6 +44,8 @@ class ModsState extends MusicBeatState
 	public function new(goToMainMenu:Bool = true)
 	{
 		this.goToMainMenu = goToMainMenu;
+
+		super();
 	}
 	
 	override function create()

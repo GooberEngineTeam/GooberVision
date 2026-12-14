@@ -1,6 +1,6 @@
 package funkin.game.huds;
 
-import funkin.scripts.FunkinScript;
+import funkin.scripting.FunkinScript;
 
 import funkin.game.Rating;
 import funkin.objects.note.Note;

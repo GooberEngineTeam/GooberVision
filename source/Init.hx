@@ -56,7 +56,7 @@ class Init extends FlxState
 		
 		FlxG.autoPause = ClientPrefs.autoPause;
 		
-		funkin.scripts.FunkinScript.init();
+		funkin.scripting.FunkinScript.init();
 		
 		// ready backends
 		funkin.backend.plugins.HotReloadPlugin.init();

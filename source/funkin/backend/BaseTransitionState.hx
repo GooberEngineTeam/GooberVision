@@ -4,7 +4,7 @@ import flixel.addons.transition.FlxTransitionSprite.TransitionStatus;
 
 import funkin.states.transitions.*;
 import funkin.data.FunkinTransitionState;
-import funkin.scripts.FunkinScript;
+import funkin.scripting.FunkinScript;
 
 // incredibly basic. if you want to apply more to this feel free
 class BaseTransitionState extends MusicBeatSubstate

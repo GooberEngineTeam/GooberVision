@@ -1,4 +1,4 @@
-package funkin.scripts;
+package funkin.scripting;
 
 import extensions.hscript.Sharables;
 import extensions.hscript.InterpEx;
@@ -85,7 +85,7 @@ class ScriptGroup implements IFlxDestroyable
 		interp.sharedFields = scriptShareables;
 	}
 	
-	@:inheritDoc(funkin.scripts.FunkinScript.set)
+	@:inheritDoc(funkin.scripting.FunkinScript.set)
 	public function set(varName:String, arg:Dynamic)
 	{
 		for (i in members)
@@ -94,7 +94,7 @@ class ScriptGroup implements IFlxDestroyable
 		}
 	}
 	
-	@:inheritDoc(funkin.scripts.FunkinScript.call)
+	@:inheritDoc(funkin.scripting.FunkinScript.call)
 	public function call(event:String, ?args:Array<Dynamic>, ignoreStops:Bool = false, ?exclusions:Array<String>):Dynamic
 	{
 		exclusions ??= [];

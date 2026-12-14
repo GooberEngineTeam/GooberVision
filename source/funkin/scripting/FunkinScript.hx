@@ -1,4 +1,4 @@
-package funkin.scripts;
+package funkin.scripting;
 
 import funkin.backend.FunkinShader.FunkinRuntimeShader;
 
@@ -329,8 +329,8 @@ class FunkinScript extends IrisEx implements IFlxDestroyable
 		set('FunkinSound', funkin.audio.FunkinSound);
 		
 		// custom
-		set('FlxColor', funkin.scripts.ScriptClasses.ScriptedFlxColor);
-		set('Random', funkin.scripts.ScriptClasses.ScriptedFlxRandom);
+		set('FlxColor', funkin.scripting.ScriptClasses.ScriptedFlxColor);
+		set('Random', funkin.scripting.ScriptClasses.ScriptedFlxRandom);
 		
 		// script
 		set("FunkinScript", FunkinScript);

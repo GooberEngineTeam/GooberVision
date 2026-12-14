@@ -6,7 +6,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 
 import funkin.input.Controls;
 import funkin.data.*;
-import funkin.scripts.*;
+import funkin.scripting.*;
 
 class MusicBeatSubstate extends FlxSubState
 {

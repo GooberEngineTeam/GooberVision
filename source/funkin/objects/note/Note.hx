@@ -11,7 +11,7 @@ import funkin.data.*;
 import funkin.game.shaders.*;
 import funkin.game.shaders.RGBShader;
 import funkin.objects.Character;
-import funkin.scripts.*;
+import funkin.scripting.*;
 import funkin.states.*;
 import funkin.states.editors.ChartEditorState;
 

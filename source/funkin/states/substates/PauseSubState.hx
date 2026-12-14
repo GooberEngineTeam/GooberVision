@@ -22,7 +22,7 @@ import funkin.backend.MusicBeatSubstate;
 import funkin.data.*;
 import funkin.states.*;
 import funkin.objects.*;
-import funkin.scripts.*;
+import funkin.scripting.*;
 
 class PauseSubState extends MusicBeatSubstate
 {

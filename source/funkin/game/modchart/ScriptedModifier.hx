@@ -1,6 +1,6 @@
 package funkin.game.modchart;
 
-import funkin.scripts.FunkinScript;
+import funkin.scripting.FunkinScript;
 
 // could be added automaticaly instead of manually (todo ???)
 class ScriptedModifier extends Modifier

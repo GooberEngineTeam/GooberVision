@@ -210,7 +210,7 @@ class DebugDisplay extends Sprite
 			if (className.indexOf("ScriptedState") != -1)
 			{
 				var scripted:funkin.scripting.ScriptedState = cast FlxG.state;
-				var path = funkin.scripts.FunkinScript.getPath('scripts/states/${scripted.scriptName}');
+				var path = funkin.scripting.FunkinScript.getPath('scripts/states/${scripted.scriptName}');
 				className = 'ScriptedState • (${path.replace('scripts/states/', '../../')})';
 			}
 			

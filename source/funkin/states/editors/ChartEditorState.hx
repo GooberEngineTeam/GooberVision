@@ -45,7 +45,7 @@ import funkin.data.Song;
 import funkin.states.substates.Prompt;
 import funkin.backend.Conductor.BPMChangeEvent;
 import funkin.data.Song;
-import funkin.scripts.*;
+import funkin.scripting.*;
 import funkin.states.*;
 import funkin.objects.*;
 import funkin.objects.note.*;

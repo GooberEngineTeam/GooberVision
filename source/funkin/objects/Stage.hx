@@ -1,13 +1,13 @@
 package funkin.objects;
 
-import funkin.scripts.ScriptGroup;
+import funkin.scripting.ScriptGroup;
 import funkin.data.CharacterData.AnimationInfo;
 
 import flixel.group.FlxContainer.FlxTypedContainer;
 import flixel.FlxBasic;
 
 import funkin.data.StageData;
-import funkin.scripts.FunkinScript;
+import funkin.scripting.FunkinScript;
 
 /**
  * Primary class holding all `FlxBasic`'s for the background of stage within `PlayState`

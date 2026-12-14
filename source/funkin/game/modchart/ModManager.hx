@@ -61,7 +61,7 @@ class ModManager implements IFlxDestroyable
 	
 	public function registerScriptedModifiers()
 	{
-		for (file in Paths.listAllFilesInDirectory('scripts/modifiers').filter(path -> funkin.scripts.FunkinScript.isHxFile(path)))
+		for (file in Paths.listAllFilesInDirectory('scripts/modifiers').filter(path -> funkin.scripting.FunkinScript.isHxFile(path)))
 		{
 			var name = file.withoutDirectory().withoutExtension();
 			

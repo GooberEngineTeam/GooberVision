@@ -1,4 +1,4 @@
-package funkin.scripts;
+package funkin.scripting;
 
 import flixel.math.FlxMath;
 import flixel.math.FlxRandom;

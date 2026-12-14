@@ -25,7 +25,7 @@ import funkin.game.RatingInfo;
 import funkin.objects.note.*;
 import funkin.objects.note.Note;
 import funkin.game.huds.BaseHUD;
-import funkin.scripts.*;
+import funkin.scripting.*;
 import funkin.data.Song;
 import funkin.data.StageData;
 import funkin.game.Rating;

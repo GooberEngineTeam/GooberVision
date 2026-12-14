@@ -2,8 +2,8 @@ package funkin.backend.plugins;
 
 import flixel.group.FlxGroup.FlxTypedGroup;
 
-import funkin.scripts.FunkinScript;
-import funkin.scripts.ScriptGroup;
+import funkin.scripting.FunkinScript;
+import funkin.scripting.ScriptGroup;
 
 @:nullSafety
 class ModPlugin extends FlxTypedGroup<FlxBasic>
