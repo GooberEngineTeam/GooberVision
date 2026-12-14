@@ -359,7 +359,7 @@ class NoteOffsetState extends MusicBeatState
 			beatTween?.cancel();
 			
 			FunkinSound.playMusic(Paths.music('freakyMenu'));
-			FlxG.switchState(OptionsState.new);
+			FlxG.switchState(new OptionsState());
 		}
 		
 		super.update(elapsed);

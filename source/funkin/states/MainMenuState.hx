@@ -138,7 +138,7 @@ class MainMenuState extends MusicBeatState
 			{
 				canInteract = true;
 				FunkinSound.play(Paths.sound('cancelMenu'));
-				FlxG.switchState(TitleState.new);
+				FlxG.switchState(new TitleState());
 			}
 			
 			scriptGroup.set('curSelected', curSelected);
@@ -158,13 +158,13 @@ class MainMenuState extends MusicBeatState
 						switch (optionShit[curSelected])
 						{
 							case 'story_mode':
-								CoolUtil.switchState(StoryMenuState.new, NONE);
+								CoolUtil.switchState(new StoryMenuState(), NONE);
 							case 'freeplay':
-								CoolUtil.switchState(FreeplayState.new, SWIPE);
+								CoolUtil.switchState(new FreeplayState(), SWIPE);
 							case 'credits':
-								FlxG.switchState(CreditsState.new);
+								FlxG.switchState(new CreditsState());
 							case 'options':
-								FlxG.switchState(funkin.states.options.OptionsState.new);
+								FlxG.switchState(new funkin.states.options.OptionsState());
 								OptionsState.onPlayState = false;
 						}
 					});
@@ -172,10 +172,7 @@ class MainMenuState extends MusicBeatState
 					menuItems.forEachAlive(item -> if (item != selectedObj) FlxTween.tween(item, {alpha: 0}, 0.4, {ease: FlxEase.quadOut}));
 				}
 			}
-			else if (FlxG.keys.anyJustPressed(debugKeys))
-			{
-				FlxG.switchState(MasterEditorMenu.new);
-			}
+			else if (FlxG.keys.anyJustPressed(debugKeys)) FlxG.switchState(new MasterEditorMenu());
 		}
 		
 		super.update(elapsed);

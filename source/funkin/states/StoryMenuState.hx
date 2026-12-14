@@ -62,7 +62,7 @@ class StoryMenuState extends MusicBeatState
 		{
 			CoolUtil.setTransSkip(true, false);
 			persistentUpdate = false;
-			FlxG.switchState(() -> new FallbackState('Cannot load Story Mode as there are no weeks loaded.', () -> FlxG.switchState(MainMenuState.new)));
+			FlxG.switchState(() -> new FallbackState('Cannot load Story Mode as there are no weeks loaded.', () -> FlxG.switchState(new MainMenuState())));
 			return;
 		}
 		
@@ -257,7 +257,7 @@ class StoryMenuState extends MusicBeatState
 		{
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			movedBack = true;
-			FlxG.switchState(MainMenuState.new);
+			FlxG.switchState(new MainMenuState());
 		}
 		
 		super.update(elapsed);
@@ -322,7 +322,7 @@ class StoryMenuState extends MusicBeatState
 				}
 				
 				PlayState.chartingMode = false;
-				FlxG.switchState(PlayState.new);
+				FlxG.switchState(new PlayState());
 				FreeplayState.destroyFreeplayVocals();
 			});
 		}

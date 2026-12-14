@@ -2151,7 +2151,7 @@ class PlayState extends MusicBeatState
 		CoolUtil.cancelMusicFadeTween();
 		
 		ChartEditorState.song = SONG;
-		FlxG.switchState(FlxG.keys.pressed.SHIFT ? ChartEditorState.new : OLDChartEditorState.new);
+		FlxG.switchState(FlxG.keys.pressed.SHIFT ? new ChartEditorState() : new OLDChartEditorState());
 		chartingMode = true;
 		
 		if (automatedDiscord) DiscordClient.changePresence('Chart Editor');
@@ -3031,7 +3031,7 @@ class PlayState extends MusicBeatState
 					FlxG.sound.music.stop();
 					
 					CoolUtil.cancelMusicFadeTween();
-					FlxG.switchState(PlayState.new);
+					FlxG.switchState(new PlayState());
 				}
 			}
 			else

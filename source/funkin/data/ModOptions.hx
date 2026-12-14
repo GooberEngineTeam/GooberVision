@@ -217,7 +217,7 @@ class ModOptions
 		option.idx = list.length;
 		options.set(key, option);
 		
-		Logger.log('new option $key value $defaultValue');
+		Logger.log('New Option [$key], value: $defaultValue');
 		flush();
 	}
 	

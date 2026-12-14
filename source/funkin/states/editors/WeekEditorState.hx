@@ -491,7 +491,7 @@ class WeekEditorState extends MusicBeatState
 			
 			if (FlxG.keys.justPressed.ESCAPE)
 			{
-				FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+				FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 				FunkinSound.playMusic(Paths.music('freakyMenu'));
 			}
 		}
@@ -878,7 +878,7 @@ class WeekEditorFreeplayState extends MusicBeatState
 			FlxG.sound.volumeUpKeys = ClientPrefs.volumeUpKeys;
 			if (FlxG.keys.justPressed.ESCAPE)
 			{
-				FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+				FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 				FunkinSound.playMusic(Paths.music('freakyMenu'));
 			}
 			

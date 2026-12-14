@@ -2272,7 +2272,7 @@ class OLDChartEditorState extends MusicBeatState
 			if (FlxG.keys.justPressed.BACKSPACE)
 			{
 				PlayState.chartingMode = false;
-				FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+				FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 				FunkinSound.playMusic(Paths.music('freakyMenu'));
 				FlxG.mouse.visible = false;
 				return;
@@ -3888,7 +3888,7 @@ class OLDChartEditorState extends MusicBeatState
 		if (vocals != null) vocals.stop();
 		if (opponentVocals != null) opponentVocals.stop();
 		
-		FlxG.switchState(PlayState.new);
+		FlxG.switchState(new PlayState());
 	}
 	
 	public static function playSongFromTimestamp(time:Float)
@@ -3903,7 +3903,7 @@ class OLDChartEditorState extends MusicBeatState
 		vocals?.stop();
 		opponentVocals?.stop();
 		
-		FlxG.switchState(PlayState.new);
+		FlxG.switchState(new PlayState());
 	}
 	
 	public function togglePause()

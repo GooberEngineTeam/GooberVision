@@ -1233,7 +1233,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		if (FlxG.keys.justPressed.BACKSPACE)
 		{
 			PlayState.chartingMode = false;
-			FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+			FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 			FunkinSound.playMusic(Paths.music('freakyMenu'));
 			return;
 		}
@@ -2616,7 +2616,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		instance?.audio.stop();
 		
-		FlxG.switchState(PlayState.new);
+		FlxG.switchState(new PlayState());
 	}
 	
 	public inline function togglePause()

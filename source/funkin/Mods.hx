@@ -310,7 +310,7 @@ class Mods
 				&& !added.contains(folder) && folder != top)
 			{
 				added.push(folder);
-				list.push({folder: folder, enabled: true});
+				list.push({folder: folder, enabled: false});
 			}
 		}
 		#end

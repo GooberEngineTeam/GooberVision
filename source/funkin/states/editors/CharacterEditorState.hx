@@ -196,11 +196,11 @@ class CharacterEditorState extends UIState // MUST EXTEND UI STATE needed for ac
 			{
 				if (goToPlayState)
 				{
-					FlxG.switchState(PlayState.new);
+					FlxG.switchState(new PlayState());
 				}
 				else
 				{
-					FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+					FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 					FunkinSound.playMusic(Paths.music('freakyMenu'));
 				}
 				FlxG.mouse.visible = false;

@@ -28,26 +28,18 @@ class OptionsState extends MusicBeatState
 	
 	var justLeftSubState = false;
 	
-	public function openSelectedSubstate(label:String)
+	public function openSelectedMenu(label:String)
 	{
 		switch (label)
 		{
-			case 'Notes':
-				openSubState(new funkin.states.options.NoteSettingsSubState());
-			case 'Controls':
-				openSubState(new funkin.states.options.ControlsSubState());
-			case 'Graphics':
-				openSubState(new funkin.states.options.GraphicsSettingsSubState());
-			case 'Visuals and UI':
-				openSubState(new funkin.states.options.VisualsUISubState());
-			case 'Gameplay':
-				openSubState(new funkin.states.options.GameplaySettingsSubState());
-			case 'Misc':
-				openSubState(new funkin.states.options.MiscSubState());
-			case 'Mods':
-				openSubState(new funkin.states.options.ModOptionsSubState());
-			case 'Adjust Delay and Combo':
-				FlxG.switchState(funkin.states.options.NoteOffsetState.new);
+			case 'Notes': openSubState(new funkin.states.options.NoteSettingsSubState());
+			case 'Controls': openSubState(new funkin.states.options.ControlsSubState());
+			case 'Adjust Delay and Combo': FlxG.switchState(new funkin.states.options.NoteOffsetState());
+			case 'Graphics': openSubState(new funkin.states.options.GraphicsSettingsSubState());
+			case 'Visuals and UI': openSubState(new funkin.states.options.VisualsUISubState());
+			case 'Gameplay': openSubState(new funkin.states.options.GameplaySettingsSubState());
+			case 'Mods': openSubState(new funkin.states.options.ModOptionsSubState());
+			case 'Misc': openSubState(new funkin.states.options.MiscSubState());
 		}
 	}
 	
@@ -57,8 +49,6 @@ class OptionsState extends MusicBeatState
 	override function create()
 	{
 		DiscordClient.changePresence("Options Menu");
-		
-		// if(funkin.data.ModOptions.options.)
 		
 		initStateScript();
 		
@@ -107,30 +97,21 @@ class OptionsState extends MusicBeatState
 	{
 		super.update(elapsed);
 		
-		if (controls.UI_UP_P)
-		{
-			changeSelection(-1);
-		}
-		if (controls.UI_DOWN_P)
-		{
-			changeSelection(1);
-		}
+		if (controls.UI_UP_P) changeSelection(-1);
+		if (controls.UI_DOWN_P) changeSelection(1);
 		
 		if (controls.BACK && !justLeftSubState)
 		{
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			if (onPlayState)
 			{
-				FlxG.switchState(PlayState.new);
+				FlxG.switchState(new PlayState());
 				FlxG.sound.music.volume = 0;
 			}
-			else FlxG.switchState(MainMenuState.new);
+			else FlxG.switchState(new MainMenuState());
 		}
 		
-		if (controls.ACCEPT)
-		{
-			openSelectedSubstate(options[curSelected]);
-		}
+		if (controls.ACCEPT) openSelectedMenu(options[curSelected]);
 		
 		scriptGroup.call('onUpdatePost', [elapsed]);
 		justLeftSubState = false;

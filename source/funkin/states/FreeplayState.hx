@@ -95,7 +95,7 @@ class FreeplayState extends MusicBeatState
 		{
 			CoolUtil.setTransSkip(true, false);
 			persistentUpdate = false;
-			FlxG.switchState(() -> new FallbackState('Cannot load Freeplay as there are no tabs loaded.', () -> FlxG.switchState(MainMenuState.new)));
+			FlxG.switchState(() -> new FallbackState('Cannot load Freeplay as there are no tabs loaded.', () -> FlxG.switchState(new MainMenuState())));
 			return;
 		}
 		
@@ -364,7 +364,7 @@ class FreeplayState extends MusicBeatState
 			FlxTween.cancelTweensOf(bg, ['color']);
 			
 			FlxG.sound.play(Paths.sound('cancelMenu'));
-			FlxG.switchState(MainMenuState.new);
+			FlxG.switchState(new MainMenuState());
 		}
 		
 		if (FlxG.keys.justPressed.CONTROL)
@@ -425,14 +425,11 @@ class FreeplayState extends MusicBeatState
 			
 			FlxTween.cancelTweensOf(bg, ['color']);
 			
-			if (FlxG.keys.pressed.SHIFT)
-			{
-				FlxG.switchState(ChartEditorState.new);
-			}
+			if (FlxG.keys.pressed.SHIFT) FlxG.switchState(new ChartEditorState());
 			else
 			{
 				PlayState.chartingMode = false;
-				FlxG.switchState(PlayState.new);
+				FlxG.switchState(new PlayState());
 			}
 			
 			if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;

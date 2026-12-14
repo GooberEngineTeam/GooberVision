@@ -209,10 +209,10 @@ class StageEditorState extends UIState
 		ToolKitUtils.openPrompt('Are you sure you want to exit? There may be unsaved changes.', 'Exiting Menu', 'yesno', (button) -> {
 			if (button.toString().contains('yes') || button.toString().contains('apply'))
 			{
-				if (goToPlayState) FlxG.switchState(PlayState.new);
+				if (goToPlayState) FlxG.switchState(new PlayState());
 				else
 				{
-					FlxG.switchState(funkin.states.editors.MasterEditorMenu.new);
+					FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 					FunkinSound.playMusic(Paths.music('freakyMenu'));
 				}
 				FlxG.mouse.visible = false;

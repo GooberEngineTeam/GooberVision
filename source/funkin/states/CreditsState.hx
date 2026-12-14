@@ -242,7 +242,7 @@ class CreditsState extends MusicBeatState
 			if (controls.BACK)
 			{
 				FlxG.sound.play(Paths.sound('cancelMenu'));
-				FlxG.switchState(MainMenuState.new);
+				FlxG.switchState(new MainMenuState());
 				canInteract = false;
 			}
 		}

@@ -43,7 +43,7 @@ class TitleState extends MusicBeatState
 		if (FlxG.save.data.flashing == null && !FlashingState.leftState)
 		{
 			CoolUtil.setTransSkip();
-			FlxG.switchState(FlashingState.new);
+			FlxG.switchState(new FlashingState());
 		}
 	}
 	
@@ -145,14 +145,14 @@ class TitleState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
 				
 				FlxTimer.wait(1, () -> {
-					FlxG.switchState(MainMenuState.new);
+					FlxG.switchState(new MainMenuState());
 					closedState = true;
 				});
 			}
 			else if (pressedEnter && transitioning)
 			{
 				CoolUtil.setTransSkip(true, false);
-				FlxG.switchState(MainMenuState.new);
+				FlxG.switchState(new MainMenuState());
 				closedState = true;
 			}
 		}
