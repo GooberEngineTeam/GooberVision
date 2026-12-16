@@ -71,8 +71,9 @@ class Project extends HXProject
 		if (isWindowsHost()) Sys.command("chcp 65001 > nul"); // Enable code page 65001 for unicode support
 		#end
 
-		flair();
-		displayTarget();
+		log("Goober Vision - " + VERSION);
+		log("Initializing build...");
+
 		configureApp();
 		configureOutputDir();
 
@@ -88,20 +89,6 @@ class Project extends HXProject
 
 		log("Configured project successfully!");
 		log("Starting build...");
-	}
-
-	/**
-	 * Do something before building, display some ASCII or something IDK
-	 */
-	function flair()
-	{
-		log("Goober Vision - " + VERSION);
-		log("Initializing build...");
-
-		log("Git Branch:	 " + getGitBranch());
-		log("Git Commit:	 " + getGitCommit());
-		log("Git Modified?   " + getGitModified());
-		log("Display?		" + isDisplay());
 	}
 
 	/**
@@ -149,54 +136,6 @@ class Project extends HXProject
 		}
 
 		setenv("HAXEPATH", "./");
-	}
-
-	/**
-	 * Log information about the configured target platform.
-	 */
-	function displayTarget()
-	{
-		// Display the target operating system.
-		switch (this.target)
-		{
-			case Platform.WINDOWS: log('Target Platform: Windows');
-			case Platform.MAC: log('Target Platform: MacOS');
-			case Platform.LINUX: log('Target Platform: Linux');
-			case Platform.ANDROID: log('Target Platform: Android');
-			case Platform.IOS: log('Target Platform: IOS');
-			case Platform.HTML5: log('Target Platform: HTML5');
-			default: error('Unsupported platform (got ${target})');
-		}
-
-		switch (this.platformType)
-		{
-			case PlatformType.DESKTOP: log('Target Platform Type: Desktop');
-			case PlatformType.MOBILE: log('Target Platform Type: Mobile');
-			case PlatformType.WEB: log('Target Platform Type: Web');
-			case PlatformType.CONSOLE: log('Target Platform Type: Console');
-			default: error('Unknown platform type (got ${platformType})');
-		}
-
-		// Print whether we are using HXCPP, JavaScript, or something else.
-		if (isWeb()) log('Target Language: JavaScript (HTML5)');
-		else if (isCPP()) log('Target Language: C++');
-		else error('Unsupported target language!');
-
-		for (arch in this.architectures)
-		{
-			// Display the list of target architectures.
-			switch (arch)
-			{
-				case Architecture.X86: log('Target Architecture: x86');
-				case Architecture.X64: log('Target Architecture: x64');
-				case Architecture.ARMV7: log('Target Architecture: ARMv7');
-				case Architecture.ARM64: log('Target Architecture: ARM64');
-				case null:
-					if (!isWeb()) error('Unsupported architecture (got null on non-web platform)');
-					else log('Target Architecture: Web');
-					default: error('Unsupported architecture (got ${arch})');
-			}
-		}
 	}
 
 	/**
@@ -406,21 +345,20 @@ class Project extends HXProject
 	{
 		if (!(isDisplay() || isCleanCommand())) clearAssets(); // Delete the assets folder from the export folder before adding anything.
 
-		var shouldEmbedMods = ASSET_REDIRECT.isEnabled(this);
+		var shouldMoveMods = ASSET_REDIRECT.isEnabled(this);
 		
-		if (shouldEmbedMods) log('Embedding mods into executable...');
-		else log('Including mods alongside executable...');
+		if (shouldMoveMods) log('Moving mods into assets...');
+		else log('NOT Moving mods into assets...');
 		
 		addAssetPath("assets/embeds", "assets", "default", ["*"], null, true);
 		addAssetPath("assets/game", "assets", "default", ["*"], null, false);
 
-		if (MODS_ALLOWED.isEnabled(this)) addAssetPath("content", "content", "default", ["*"], null, shouldEmbedMods);
+		if (MODS_ALLOWED.isEnabled(this)) addAssetPath("content", "content", "default", ["*"], null, shouldMoveMods);
 
 		// OpenAL config (appreciate you cyn0x8 and smokey for finding this)
 		if (isDesktop()) addAsset("projFiles/alsoft.ini", isWindows() ? "alsoft.ini" : "alsoft.conf", null, false);
 
-		if (shouldEmbedMods) log('Done embedding mods.');
-		else log('Done including mods.');
+		log('Done handling mods.');
 	}
 
 	function clearAssets():Void
@@ -449,18 +387,14 @@ class Project extends HXProject
 				return;
 		}
 
+		// this is fucking shitty i know but you can't just delete the whole assets folder with `FileSystem.deleteDirectory`
+		// this is because the assets folder is usually not empty.....deleting a folder that isn't empty throws an error i fucking hate lime......grrr......
 		if (FileSystem.exists(assetsPath))
 		{
 			log('Deleting assets folder from export folder ($assetsPath)');
-
-			// this is fucking shitty i know but you can't just delete the whole assets folder with `FileSystem.deleteDirectory`
-			// this is because the assets folder is usually not empty.....deleting a folder that isn't empty throws an error i fucking hate lime......grrr......
 			deleteDirectoryRecursive(assetsPath);
 		}
-		else
-		{
-			log('Assets folder does not exist ($assetsPath)');
-		}
+		else log('Assets folder does not exist ($assetsPath)');
 	}
 
 	/**
@@ -486,14 +420,10 @@ class Project extends HXProject
 	 */
 	function configureIcons()
 	{
-		log('Configuring application icons...');
-		
 		addIcon("projFiles/icon/icon16.png", 16);
 		addIcon("projFiles/icon/icon32.png", 32);
 		addIcon("projFiles/icon/icon64.png", 64);
 		addIcon("projFiles/icon/iconOG.png");
-
-		log('Done configuring icons.');
 	}
 
 	/**
@@ -741,7 +671,7 @@ class Project extends HXProject
 		// Validate path.
 		if (!FileSystem.exists(path)) error('Could not find asset path "${path}".');
 		else if (!FileSystem.isDirectory(path)) error('Could not parse asset path "${path}", expected a directory.');
-		else // log('Found asset path "${path}".');
+		else {}
 
 		for (file in FileSystem.readDirectory(path))
 		{
@@ -788,67 +718,6 @@ class Project extends HXProject
 	public function buildHaxeCLICommand(path:String):CLICommand
 	{
 		return CommandHelper.interpretHaxe(path);
-	}
-
-	public function getGitCommit():String
-	{
-		var process = new sys.io.Process('git', ['rev-parse', 'HEAD']);
-		if (process.exitCode() != 0)
-		{
-			var message = process.stderr.readAll().toString();
-			error('Could not determine current git commit; is this a proper Git repository?');
-		}
-
-		var commitHash:String = process.stdout.readLine();
-		var commitHashSplice:String = commitHash.substr(0, 7);
-
-		return commitHashSplice;
-	}
-
-	public function getGitBranch():String
-	{
-		var branchProcess = new sys.io.Process('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
-
-		if (branchProcess.exitCode() != 0)
-		{
-			var message = branchProcess.stderr.readAll().toString();
-			error('Could not determine current git branch; is this a proper Git repository?');
-		}
-
-		var branchName:String = branchProcess.stdout.readLine();
-
-		return branchName;
-	}
-
-	public function getGitModified():Bool
-	{
-		var branchProcess = new sys.io.Process('git', ['status', '--porcelain']);
-
-		if (branchProcess.exitCode() != 0)
-		{
-			var message = branchProcess.stderr.readAll().toString();
-			error('Could not determine current git status; is this a proper Git repository?');
-		}
-
-		var output:String = '';
-		try {
-			output = branchProcess.stdout.readLine();
-		}
-		catch (e)
-		{
-			if (e.message == 'Eof')
-			{
-				// Do nothing.
-				// Eof = No output.
-			}
-			else
-			{
-				// Rethrow other exceptions.
-				throw e;
-			}
-		}
-
-		return output.length > 0;
 	}
 
 	/**
