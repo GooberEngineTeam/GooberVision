@@ -353,23 +353,6 @@ class ClientPrefs
 		defaultGamepadBinds = gamepadBinds.copy();
 	}
 	
-	// Editor Colours ------------------------------------------------------------------------//
-	@saveVar public static var editorUIColor:FlxColor = FlxColor.fromRGB(102, 163, 255);
-	@saveVar public static var editorGradColors:Array<FlxColor> = [FlxColor.fromRGB(83, 21, 78), FlxColor.fromRGB(21, 62, 83)];
-	@saveVar public static var editorBoxColors:Array<FlxColor> = [FlxColor.fromRGB(58, 112, 159), FlxColor.fromRGB(138, 173, 202)];
-	@saveVar public static var editorGradVis:Bool = true;
-	
-	@saveVar public static var chartPresetList:Array<String> = ["Default"];
-	
-	@saveVar public static var chartPresets:Map<String, Array<Dynamic>> = [
-		"Default" => [
-			[FlxColor.fromRGB(0, 0, 0), FlxColor.fromRGB(0, 0, 0)],
-			false,
-			[FlxColor.fromRGB(255, 255, 255), FlxColor.fromRGB(210, 210, 210)],
-			FlxColor.fromRGB(250, 250, 250)
-		]
-	];
-	
 	/**
 	 * Contains keys that mute the game volume
 	 * 

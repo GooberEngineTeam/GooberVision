@@ -178,7 +178,7 @@
 		</vbox>
 
 		<vbox text="Section" width="100%" style="padding: 5px;">
-			<checkbox text="Camera focused on opponent?" id="mustHitCheckbox" verticalAlign="center" tooltip="If enabled, the camera will be focused on the opponent instead of the player."/>
+			<checkbox text="Camera focused on player?" id="mustHitCheckbox" verticalAlign="center" tooltip="If disabled, the camera will be focused on the opponent instead of the player."/>
 			<checkbox text="Girlfriend sings?" id="gfSectionCheckbox" verticalAlign="center" tooltip="If enabled, Girlfriend will sing instead of the currently focused character."/>
 			
 			<spacer height="5"/>
@@ -264,13 +264,13 @@
 			
 			<hbox width="100%" style="spacing: 10px;">
 				<vbox width="100%">
-					<label text="Player 1:" horizontalAlign="center"/>
+					<label text="Player:" horizontalAlign="center"/>
 					<dropdown width="100%" searchable="true" searchPrompt="bf" id="bfDropdown">
 						<data> <item text="bf"/> </data>
 					</dropdown>
 				</vbox>
 				<vbox width="100%">
-					<label text="Player 2:" horizontalAlign="center"/>
+					<label text="Opponent:" horizontalAlign="center"/>
 					<dropdown width="100%" searchable="true" searchPrompt="dad" id="dadDropdown">
 						<data> <item text="dad"/> </data>
 					</dropdown>
@@ -307,7 +307,6 @@
 
 			<hbox width="100%" style="spacing: 10px;">
 				<button text="Reload Audio" id="reloadAudioButton" width="125"/>
-				<spacer width="100%"/>
 				<button text="Reload JSON" id="reloadJsonButton" width="125"/>
 			</hbox>
 
@@ -316,6 +315,7 @@
 			<spacer height="1"/>
 			
 			<hbox width="100%" style="spacing: 10px;">
+				<button text="Load Song" id="loadJsonButton" width="125"/>
 				<button text="Load Events" id="loadEventsButton" width="125"/>
 			</hbox>
 

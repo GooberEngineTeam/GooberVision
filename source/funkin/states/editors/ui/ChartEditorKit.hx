@@ -1,5 +1,7 @@
 package funkin.states.editors.ui;
 
+import openfl.net.FileFilter;
+
 import haxe.ui.containers.dialogs.CollapsibleDialog;
 
 import funkin.data.CharacterData;
@@ -200,10 +202,22 @@ class ChartEditorUI extends flixel.group.FlxSpriteContainer
 		songDialog.playerMuteCheckbox.onChange = function(event) charter.updateVolume();
 		songDialog.opponentMuteCheckbox.onChange = function(event) charter.updateVolume();
 		songDialog.instrumentalMuteCheckbox.onChange = function(event) charter.updateVolume();
-		songDialog.metronomeMuteCheckbox.onChange = function(event) charter.updateVolume();
 		
-		songDialog.playerHitsoundCheckbox.onChange = function(event) charter.bfHitsound = event.value;
-		songDialog.opponentHitsoundCheckbox.onChange = function(event) charter.dadHitsound = event.value;
+		songDialog.metronomeMuteCheckbox.value = !FlxG.save.data.chart_metronome;
+		songDialog.metronomeMuteCheckbox.onChange = function(event) {
+			FlxG.save.data.chart_metronome = !event.value.toBool();
+			charter.updateVolume();
+		}
+		
+		songDialog.playerHitsoundCheckbox.value = FlxG.save.data.chart_playSoundBf;
+		songDialog.playerHitsoundCheckbox.onChange = function(event) {
+			charter.bfHitsound = FlxG.save.data.chart_playSoundBf = event.value;
+		}
+
+		songDialog.opponentHitsoundCheckbox.value = FlxG.save.data.chart_playSoundDad;
+		songDialog.opponentHitsoundCheckbox.onChange = function(event) {
+			charter.dadHitsound = FlxG.save.data.chart_playSoundDad = event.value;
+		}
 		
 		songDialog.playbackRateSlider.onChange = function(event) {
 			charter.playbackSpeed = songDialog.playbackRateSlider.value;
@@ -309,10 +323,13 @@ class ChartEditorUI extends flixel.group.FlxSpriteContainer
 		}
 
 		songDialog.clearNotesButton.onClick = function(event) {
-			charter.openSubState(new Prompt('This action will clear current progress.\n\nProceed?', 0, function() {
-				for (sec in 0...song.notes.length) song.notes[sec].sectionNotes = [];
-				charter.updateGrid();
-			}, null, charter.ignoreWarnings));
+			ToolKitUtils.openPrompt('This action will clear current progress.\n\nProceed?', 'Chart Progress', 'yesno', (button) -> {
+				if (button.toString().contains('yes') || button.toString().contains('apply'))
+				{
+					for (sec in 0...song.notes.length) song.notes[sec].sectionNotes = [];
+					charter.updateGrid();
+				}
+			});
 		}
 		
 		// EVENTS
@@ -398,9 +415,12 @@ class ChartEditorUI extends flixel.group.FlxSpriteContainer
 		}
 
 		songDialog.clearEventsButton.onClick = function(event) {
-			charter.openSubState(new Prompt('This action will clear current progress.\n\nProceed?', 0, function() { 
-				charter.clearEvents();
-			}, null, charter.ignoreWarnings));
+			ToolKitUtils.openPrompt('This action will clear current progress.\n\nProceed?', 'Chart Progress', 'yesno', (button) -> {
+				if (button.toString().contains('yes') || button.toString().contains('apply'))
+				{
+					charter.clearEvents();
+				}
+			});
 		}
 
 		// CONTROLS
@@ -432,26 +452,69 @@ class ChartEditorUI extends flixel.group.FlxSpriteContainer
 			}, null, charter.ignoreWarnings));
 		}
 
-		songDialog.loadEventsButton.onClick = function(event) {
-			var songName:String = Paths.sanitize(ChartEditorState.song.song);
-			var file:String = Paths.json(songName + '/charts/events');
-			
-			if (FunkinAssets.exists(file, TEXT))
+		songDialog.loadJsonButton.onClick = function(event) {
+			function onSelect(path:String)
 			{
-				charter.clearEvents();
-				
-				final _events = Chart.fromPath(file);
-				ChartEditorState.song.events = _events.events;
-				charter.changeSection(ChartEditorState.curSec);
+				ToolKitUtils.openPrompt('This action will clear current progress.\n\nProceed?', 'Chart Progress', 'yesno', (button) -> {
+					if (button.toString().contains('yes') || button.toString().contains('apply'))
+					{
+						charter.reloadGridLayer();
+						try
+						{
+							ChartEditorState.song = Chart.fromPath(path);
+							ChartEditorState.chartPath = path;
+						}
+						catch (e)
+						{
+							Logger.log('error loading chart\nException: ${e.toString()}', ERROR, true);
+							return;
+						}
+						
+						FlxTransitionableState.skipNextTransIn = true;
+						FlxTransitionableState.skipNextTransOut = true;
+						FlxG.resetState();
+					}
+				});
 			}
-			else
+
+			function onCancel()
 			{
-				Logger.log('events at ($file) could not be found', WARN, true);
-			}	
+				ToolKitUtils.makeNotification('Chart Loading', 'Chart Loading was cancelled', Info);
+				FlxG.sound.play(Paths.sound('ui/warn'));
+			}
+
+			FileUtil.browseForFile({typeFilter: [new FileFilter('json', 'json')]}, onSelect, onCancel);
+		}
+
+		songDialog.loadEventsButton.onClick = function(event) {
+			function onSelect(path:String)
+			{
+				try
+				{
+					charter.clearEvents();
+		
+					final _events = Chart.fromPath(path);
+					ChartEditorState.song.events = _events.events;
+					charter.changeSection(ChartEditorState.curSec);
+				}
+				catch (e)
+				{
+					Logger.log('error loading events\nException: ${e.toString()}', ERROR, true);
+					return;
+				}
+			}
+
+			function onCancel()
+			{
+				ToolKitUtils.makeNotification('Event Loading', 'Event Loading was cancelled', Info);
+				FlxG.sound.play(Paths.sound('ui/warn'));
+			}
+
+			FileUtil.browseForFile({typeFilter: [new FileFilter('json', 'json')]}, onSelect, onCancel);
 		}
 		
-		songDialog.saveSongButton.onClick = function(event) charter.saveLevel();
-		songDialog.saveEventsButton.onClick = function(event) charter.saveEvents();
+		songDialog.saveSongButton.onClick = function(event) charter.saveChart('song');
+		songDialog.saveEventsButton.onClick = function(event) charter.saveChart('events');
 	}
 	
 	public function updateEventUI():Void

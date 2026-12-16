@@ -40,7 +40,6 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import funkin.objects.Character;
 import funkin.data.StageData;
 import funkin.data.CharacterData;
-// import funkin.data.NoteSkinHelper;
 import funkin.backend.Difficulty;
 import funkin.data.Song;
 import funkin.states.substates.Prompt;
@@ -88,8 +87,6 @@ class OLDChartEditorState extends MusicBeatState
 	
 	public static var camHUD:FlxCamera;
 	
-	var undos = [];
-	var redos = [];
 	var eventStuff:Array<Dynamic> = [
 		['', "Nothing. Yep, that's right."],
 		[
@@ -230,8 +227,6 @@ class OLDChartEditorState extends MusicBeatState
 	var prevGridBG:FlxSprite;
 	var daquantspot = 0;
 	var curEventSelected:Int = 0;
-	var curUndoIndex = 0;
-	var curRedoIndex = 0;
 	
 	static var _song(get, never):Song;
 	
@@ -302,15 +297,10 @@ class OLDChartEditorState extends MusicBeatState
 	{
 		instance = this;
 		
-		ChartEditorState.song ??= ChartEditorState.getDefaultSong();
+		ChartEditorState.song ??= getDefaultSong();
 		
 		initialKeyCount = _song.keys;
 		ClientPrefs.load();
-		
-		// if (PlayState.noteSkin != null)
-		// {
-		// 	NoteSkinHelper.keys = _song.keys;
-		// }
 		
 		// Updating Discord Rich Presence
 		// DiscordClient.changePresence("Chart Editor", StringTools.replace(_song.song, '-', ' '));
@@ -340,14 +330,10 @@ class OLDChartEditorState extends MusicBeatState
 		waveformSprite = new FlxSprite(GRID_SIZE, 0).makeGraphic(FlxG.width, FlxG.height, 0x00FFFFFF);
 		add(waveformSprite);
 		
-		// var eventIcon:FlxSprite = new FlxSprite(-GRID_SIZE - 5, -90).loadGraphic(Paths.image('eventArrow'));
 		leftIcon = new HealthIcon(bfIcon);
 		rightIcon = new HealthIcon(dadIcon);
 		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/camera'));
 		
-		// eventIcon.setGraphicSize(30, 30);
-		
-		// add(eventIcon);
 		add(leftIcon);
 		add(rightIcon);
 		add(cameraIcon);
@@ -369,8 +355,6 @@ class OLDChartEditorState extends MusicBeatState
 		tempBpm = _song.bpm;
 		
 		addSection();
-		
-		// sections = _song.notes;
 		
 		bfIcon = CharacterParser.fetchInfo(_song.player1).healthicon;
 		dadIcon = CharacterParser.fetchInfo(_song.player2).healthicon;
@@ -412,8 +396,7 @@ class OLDChartEditorState extends MusicBeatState
 			{name: "Section", label: 'Section'},
 			{name: "Note", label: 'Note'},
 			{name: "Events", label: 'Events'},
-			{name: "Charting", label: 'Charting'},
-			{name: "Visuals", label: 'Visuals'}
+			{name: "Charting", label: 'Charting'}
 		];
 		
 		FlxG.sound.music.looped = false;
@@ -424,7 +407,7 @@ class OLDChartEditorState extends MusicBeatState
 		UI_box.x = 10;
 		UI_box.y = 20;
 		UI_box.scrollFactor.set();
-		UI_box.color = ClientPrefs.editorUIColor;
+		UI_box.color = FlxColor.fromRGB(102, 163, 255);
 		UI_box.camera = camHUD;
 		
 		zoomTxt = new FlxText(10, UI_box.y + UI_box.height + 10, 0, "Zoom: 1 / 1", 16);
@@ -433,31 +416,6 @@ class OLDChartEditorState extends MusicBeatState
 		add(zoomTxt);
 		bpmTxt.y = zoomTxt.y + 20;
 		
-		// clickForInfo.setPosition((textBox.width / 2) - (clickForInfo.width / 2), (textBox.height / 2) - (clickForInfo.height / 2));
-		// text =
-		// "W/S or Mouse Wheel - Change Conductor's strum time
-		// \nA/D - Go to the previous/next section
-		// \nLeft/Right - Change Snap
-		// \nUp/Down - Change Conductor's Strum Time with Snapping
-		// \nLeft Bracket / Right Bracket - Change Song Playback Rate (SHIFT to go Faster)
-		// \nHold Shift to move 4x faster
-		// \nHold Control and click on an arrow to select it
-		// \nZ/X - Zoom in/out
-		// \n
-		// \nEsc - Play your chart in game at the given timestamp
-		// \nEnter - Play your chart
-		// \nQ/E - Decrease/Increase Note Sustain Length
-		// \nSpace - Stop/Resume song";
-		
-		// var tipTextArray:Array<String> = text.split('\n');
-		// for (i in 0...tipTextArray.length) {
-		// 	var tipText:FlxText = new FlxText(UI_box.x, UI_box.y + UI_box.height + 8, 0, tipTextArray[i], 16);
-		// 	tipText.y += i * 12;
-		// 	tipText.setFormat(Paths.DEFAULT_FONT, 14, FlxColor.WHITE, LEFT/*, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK*/);
-		// 	//tipText.borderSize = 2;
-		// 	tipText.scrollFactor.set();
-		// 	add(tipText);
-		// }
 		add(UI_box);
 		
 		addSongUI();
@@ -465,9 +423,7 @@ class OLDChartEditorState extends MusicBeatState
 		addNoteUI();
 		addEventsUI();
 		addChartingUI();
-		addVisualsUI();
 		updateWaveform();
-		// UI_box.selected_tab = 4;
 		
 		add(curRenderedSustains);
 		add(curRenderedNotes);
@@ -476,26 +432,6 @@ class OLDChartEditorState extends MusicBeatState
 		add(nextRenderedNotes);
 		add(prevRenderedSustains);
 		add(prevRenderedNotes);
-		
-		// clickForInfo = new FlxText(UI_box.x + 20, UI_box.y + UI_box.height + 8, 0, 'Click for help!', 16);
-		// clickForInfo.setFormat(Paths.DEFAULT_FONT, 14, 0xFF8c8c8c, LEFT /*, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK*/);
-		// clickForInfo.scrollFactor.set();
-		
-		// textBox = new FlxSprite().makeGraphic(Std.int(clickForInfo.width * 1.25), Std.int(clickForInfo.height * 1.25),
-		// 	FlxColor.fromRGB(ClientPrefs.editorUIColor.red, ClientPrefs.editorUIColor.green, ClientPrefs.editorUIColor.blue));
-		// textBox.setPosition(((UI_box.width - textBox.width) / 2) + UI_box.x + 20, (UI_box.height + UI_box.y) + 10);
-		// textBox.scrollFactor.set();
-		// textBox.alpha = 0.6;
-		// textBox.color = FlxColor.BLACK;
-		
-		// textBox.camera = camHUD;
-		// clickForInfo.camera = camHUD;
-		
-		// bPos = FlxPoint.get(textBox.x, textBox.y);
-		// clickForInfo.setPosition(((textBox.width - clickForInfo.width) / 2) + textBox.x, (UI_box.height + UI_box.y) + 11.5);
-		
-		// add(textBox);
-		// add(clickForInfo);
 		
 		if (lastSong != currentSongName)
 		{
@@ -506,6 +442,26 @@ class OLDChartEditorState extends MusicBeatState
 		updateGrid();
 		
 		super.create();
+	}
+
+	public static function getDefaultSong():Song
+	{
+		return {
+			song: 'test',
+			trackSwap: false,
+			notes: [],
+			events: [],
+			bpm: 150,
+			needsVoices: true,
+			arrowSkins: ['default', 'default'],
+			player1: 'bf',
+			player2: 'dad',
+			gfVersion: 'gf',
+			speed: 1,
+			stage: 'stage',
+			keys: 4,
+			lanes: 2
+		};
 	}
 	
 	function createFriends()
@@ -544,13 +500,13 @@ class OLDChartEditorState extends MusicBeatState
 	
 	inline function reloadGradient():Void
 	{
-		if (ClientPrefs.editorGradVis)
+		if (!ClientPrefs.lowQuality)
 		{
 			gradient.revive();
 			gradient.loadGraphic(FlxGradient.createGradientBitmapData(1, FlxG.height * 4, [
-				ClientPrefs.editorGradColors[0],
-				ClientPrefs.editorGradColors[1],
-				ClientPrefs.editorGradColors[0],
+				FlxColor.fromRGB(83, 21, 78),
+				FlxColor.fromRGB(21, 62, 83),
+				FlxColor.fromRGB(83, 21, 78),
 			]));
 			gradient.screenCenter(X);
 			gradient.scrollFactor.set();
@@ -586,10 +542,8 @@ class OLDChartEditorState extends MusicBeatState
 		
 		var check_voices = new FlxUICheckBox(10, 25, null, null, "Has voice track", 100);
 		check_voices.checked = _song.needsVoices;
-		// _song.needsVoices = check_voices.checked;
 		check_voices.callback = function() {
 			_song.needsVoices = check_voices.checked;
-			// Logger.log('CHECKED!');
 		};
 		
 		var saveButton:FlxButton = new FlxButton(110, 8, "Save", function() {
@@ -814,21 +768,9 @@ class OLDChartEditorState extends MusicBeatState
 		stageDropDown.selectedLabel = _song.stage;
 		blockPressWhileScrolling.push(stageDropDown);
 		
-		// var skin = PlayState.SONG.arrowSkin;
-		// if (skin == null) skin = '';
 		noteSkinInputText = new FlxUIInputTextEx(player2DropDown.x, player2DropDown.y + 50, 150, 'skin', 8);
-		// blockPressWhileTypingOn.push(noteSkinInputText);
 		
 		noteSplashesInputText = new FlxUIInputTextEx(noteSkinInputText.x, noteSkinInputText.y + 35, 150, 'poop', 8);
-		// blockPressWhileTypingOn.push(noteSplashesInputText);
-		
-		// var reloadNotesButton:FlxButton = new FlxButton(noteSplashesInputText.x + 5, noteSplashesInputText.y, 'Change Notes', function() {
-		// _song.arrowSkin = noteSkinInputText.text;
-		
-		// Logger.log('Noteskin file: "${_song.arrowSkin}"');
-		
-		// updateGrid();
-		// });
 		
 		var clear_events:FlxButton = new FlxButton(reloadSong.x, noteSplashesInputText.y - 20, 'Clear events', function() {
 			openSubState(new Prompt('This action will clear current progress.\n\nProceed?', 0, clearEvents, null, ignoreWarnings));
@@ -865,9 +807,6 @@ class OLDChartEditorState extends MusicBeatState
 		tab_group_song.add(stepperStrums);
 		tab_group_song.add(stepperKeys);
 		tab_group_song.add(stepperSpeed);
-		// tab_group_song.add(reloadNotesButton);
-		// tab_group_song.add(noteSkinInputText);
-		// tab_group_song.add(noteSplashesInputText);
 		// cuz fuck you thats why : )
 		tab_group_song.add(new FlxText(stepperBPM.x, stepperBPM.y - 15, 0, 'Song BPM:'));
 		tab_group_song.add(new FlxText(stepperBPM.x + 100, stepperBPM.y - 15, 0, 'Strum Count:'));
@@ -877,175 +816,12 @@ class OLDChartEditorState extends MusicBeatState
 		tab_group_song.add(new FlxText(gfVersionDropDown.x, gfVersionDropDown.y - 15, 0, 'Girlfriend:'));
 		tab_group_song.add(new FlxText(player1DropDown.x, player1DropDown.y - 15, 0, 'Boyfriend:'));
 		tab_group_song.add(new FlxText(stageDropDown.x, stageDropDown.y - 15, 0, 'Stage:'));
-		// tab_group_song.add(new FlxText(noteSkinInputText.x, noteSkinInputText.y - 15, 0, 'Note Texture:'));
-		// tab_group_song.add(new FlxText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 0, 'Note Splashes Texture:'));
 		tab_group_song.add(player2DropDown);
 		tab_group_song.add(gfVersionDropDown);
 		tab_group_song.add(player1DropDown);
 		tab_group_song.add(stageDropDown);
 		
 		UI_box.addGroup(tab_group_song);
-	}
-	
-	var box1Colors:Array<Int> = [];
-	var box2Colors:Array<Int> = [];
-	var check_grad_vis:FlxUICheckBox = null;
-	
-	function addVisualsUI():Void
-	{
-		var tab_group_visual = new FlxUI(null, UI_box);
-		tab_group_visual.name = 'Visuals';
-		
-		var gradTxt = new FlxText(10, 10, 0, "Gradient Colors", 12);
-		
-		var gradient1colors = new FlxUIInputTextEx(10, 30, 150, '${ClientPrefs.editorGradColors[0].red}, ${ClientPrefs.editorGradColors[0].green}, ${ClientPrefs.editorGradColors[0].blue}', 8);
-		var gradient2colors = new FlxUIInputTextEx(10, 50, 150, '${ClientPrefs.editorGradColors[1].red}, ${ClientPrefs.editorGradColors[1].green}, ${ClientPrefs.editorGradColors[1].blue}', 8);
-		
-		var changecolors:FlxButton = new FlxButton(180, 37.5, "Change colors", function() {
-			var grad1Colors:Array<Int> = [for (i in gradient1colors.text.split(',')) Std.parseInt(i.trim())];
-			var grad2Colors:Array<Int> = [for (i in gradient2colors.text.split(',')) Std.parseInt(i.trim())];
-			
-			ClientPrefs.editorGradColors[0] = FlxColor.fromRGB(grad1Colors[0], grad1Colors[1], grad1Colors[2]);
-			ClientPrefs.editorGradColors[1] = FlxColor.fromRGB(grad2Colors[0], grad2Colors[1], grad2Colors[2]);
-			ClientPrefs.flush();
-			
-			reloadGradient();
-		});
-		
-		check_grad_vis = new FlxUICheckBox(10, 75, null, null, "Gradient Visible?", 100);
-		check_grad_vis.checked = gradient.alive;
-		
-		check_grad_vis.callback = function() {
-			ClientPrefs.editorGradVis = (!ClientPrefs.editorGradVis);
-			ClientPrefs.flush();
-			
-			reloadGradient();
-		}
-		
-		blockPressWhileTypingOn.push(gradient1colors);
-		blockPressWhileTypingOn.push(gradient2colors);
-		
-		tab_group_visual.add(gradTxt);
-		tab_group_visual.add(gradient1colors);
-		tab_group_visual.add(gradient2colors);
-		tab_group_visual.add(changecolors);
-		tab_group_visual.add(check_grad_vis);
-		
-		var boxTxt = new FlxText(10, 95, 0, "Grid Colors", 12);
-		
-		var boxTxtColors1 = new FlxUIInputTextEx(10, 115, 150, '${ClientPrefs.editorBoxColors[0].red}, ${ClientPrefs.editorBoxColors[0].green}, ${ClientPrefs.editorBoxColors[0].blue}', 8);
-		var boxTxtColors2 = new FlxUIInputTextEx(10, 135, 150, '${ClientPrefs.editorBoxColors[1].red}, ${ClientPrefs.editorBoxColors[1].green}, ${ClientPrefs.editorBoxColors[1].blue}', 8);
-		
-		var changecolors:FlxButton = new FlxButton(180, 125, "Change colors", function() {
-			box1Colors = [];
-			box2Colors = [];
-			// gradient.y = 0;
-			
-			for (i in boxTxtColors1.text.split(', '))
-			{
-				box1Colors.push(Std.parseInt(i));
-			}
-			for (i in boxTxtColors2.text.split(', '))
-			{
-				box2Colors.push(Std.parseInt(i));
-			}
-			
-			ClientPrefs.editorBoxColors[0] = FlxColor.fromRGB(box1Colors[0], box1Colors[1], box1Colors[2]);
-			ClientPrefs.editorBoxColors[1] = FlxColor.fromRGB(box2Colors[0], box2Colors[1], box2Colors[2]);
-			ClientPrefs.flush();
-			
-			reloadGridLayer();
-		});
-		
-		blockPressWhileTypingOn.push(boxTxtColors1);
-		blockPressWhileTypingOn.push(boxTxtColors2);
-		
-		tab_group_visual.add(boxTxt);
-		tab_group_visual.add(boxTxtColors1);
-		tab_group_visual.add(boxTxtColors2);
-		tab_group_visual.add(changecolors);
-		
-		var uiTxt = new FlxText(10, 155, 0, "UI Colors", 12);
-		
-		var uiBoxTxt = new FlxUIInputTextEx(10, 175, 150, '${ClientPrefs.editorUIColor.red}, ${ClientPrefs.editorUIColor.green}, ${ClientPrefs.editorUIColor.blue}', 8);
-		
-		var changecolors:FlxButton = new FlxButton(180, 170, "Change Color", function() {
-			var shit = uiBoxTxt.text.split(', ');
-			
-			ClientPrefs.editorUIColor = FlxColor.fromRGB(Std.parseInt(shit[0]), Std.parseInt(shit[1]), Std.parseInt(shit[2]));
-			ClientPrefs.flush();
-			
-			UI_box.color = ClientPrefs.editorUIColor;
-			reloadGridLayer();
-		});
-		blockPressWhileTypingOn.push(uiBoxTxt);
-		
-		var prsTxt = new FlxText(10, 200, 0, "Presets", 12);
-		
-		var prsNm = new FlxText(10, 230, 0, "New Preset Name", 6);
-		var newPrsName = new FlxUIInputTextEx(10, 240, 150, '', 8);
-		
-		var lPrs = new FlxText(10, 260, 0, "Load Preset", 6);
-		var prsList = new FlxUIDropDownMenuEx(10, 270, FlxUIDropDownMenu.makeStrIdLabelArray(ClientPrefs.chartPresetList), function(preset:String) {
-			var presetToUse = ClientPrefs.chartPresets.get(preset);
-			ClientPrefs.editorGradColors = presetToUse[0];
-			ClientPrefs.editorGradVis = presetToUse[1];
-			ClientPrefs.editorBoxColors = presetToUse[2];
-			ClientPrefs.editorUIColor = presetToUse[3];
-			ClientPrefs.flush();
-			
-			reloadGradient();
-			check_grad_vis.checked = gradient.alive;
-			UI_box.color = ClientPrefs.editorUIColor;
-			reloadGridLayer();
-		});
-		
-		var newPrsButton = new FlxButton((newPrsName.x + newPrsName.width) + 10, 240, "New Preset", function() {
-			if (!ClientPrefs.chartPresets.exists(newPrsName.text)) ClientPrefs.chartPresetList.push(newPrsName.text);
-			ClientPrefs.chartPresets.set(newPrsName.text, [
-				[ClientPrefs.editorGradColors[0], ClientPrefs.editorGradColors[1]],
-				false,
-				[ClientPrefs.editorBoxColors[0], ClientPrefs.editorBoxColors[1]],
-				ClientPrefs.editorUIColor
-			]);
-			ClientPrefs.flush();
-			
-			prsList.setData(FlxUIDropDownMenu.makeStrIdLabelArray(ClientPrefs.chartPresetList));
-			
-			Logger.log('New Preset! [${newPrsName.text}]\nValue: ${ClientPrefs.chartPresets.get(newPrsName.text)}');
-		});
-		blockPressWhileTypingOn.push(newPrsName);
-		
-		var clearPresets = new FlxButton((prsList.x + prsList.width) + 10, 270, "Clear Presets", function() {
-			openSubState(new Prompt('This action will clear all presets.\n\nProceed?', 0, function() {
-				ClientPrefs.chartPresets.clear();
-				ClientPrefs.chartPresetList = ['Default'];
-				ClientPrefs.chartPresets.set('Default', [
-					[FlxColor.fromRGB(0, 0, 0), FlxColor.fromRGB(0, 0, 0)],
-					false,
-					[FlxColor.fromRGB(255, 255, 255), FlxColor.fromRGB(210, 210, 210)],
-					FlxColor.fromRGB(250, 250, 250)
-				]);
-				ClientPrefs.flush();
-				
-				prsList.setData(FlxUIDropDownMenu.makeStrIdLabelArray(ClientPrefs.chartPresetList));
-			}, null, ignoreWarnings));
-		});
-		clearPresets.color = FlxColor.RED;
-		
-		tab_group_visual.add(prsTxt);
-		tab_group_visual.add(prsNm);
-		tab_group_visual.add(newPrsName);
-		tab_group_visual.add(newPrsButton);
-		tab_group_visual.add(lPrs);
-		tab_group_visual.add(prsList);
-		tab_group_visual.add(clearPresets);
-		
-		tab_group_visual.add(uiTxt);
-		tab_group_visual.add(uiBoxTxt);
-		tab_group_visual.add(changecolors);
-		
-		UI_box.addGroup(tab_group_visual);
 	}
 	
 	var stepperBeats:FlxUINumericStepper;
@@ -1069,7 +845,6 @@ class OLDChartEditorState extends MusicBeatState
 		check_gfSection = new FlxUICheckBox(10, check_mustHitSection.y + 22, null, null, "GF section", 100);
 		check_gfSection.name = 'check_gf';
 		check_gfSection.checked = _song.notes[curSec]?.gfSection ?? false;
-		// _song.needsVoices = check_mustHit.checked;
 		
 		check_altAnim = new FlxUICheckBox(check_gfSection.x + 120, check_gfSection.y, null, null, "Alt Animation", 100);
 		check_altAnim.checked = _song.notes[curSec]?.altAnim ?? false;
@@ -1132,7 +907,6 @@ class OLDChartEditorState extends MusicBeatState
 			}
 			
 			var addToTime:Float = Conductor.stepCrotchet * (getSectionBeats() * 4 * (curSec - sectionToCopy));
-			// Logger.log('Time to add: ' + addToTime);
 			
 			for (note in notesCopied)
 			{
@@ -1976,10 +1750,6 @@ class OLDChartEditorState extends MusicBeatState
 		}
 		else if (id == FlxUIInputText.CHANGE_EVENT && (sender is FlxUIInputText))
 		{
-			// if (sender == noteSplashesInputText)
-			// {
-			// 	_song.splashSkin = noteSplashesInputText.text;
-			// }
 			if (curSelectedNotes.length > 0)
 			{
 				if (sender == value1InputText && curSelectedNotes.length == 1)
@@ -2016,11 +1786,7 @@ class OLDChartEditorState extends MusicBeatState
 					playbackSpeed = Std.int(sliderRate.value);
 			}
 		}
-		
-		// FlxG.log.add(id + " WEED " + sender + " WEED " + data + " WEED " + params);
 	}
-	
-	// FlxG.log.add(id + " WEED " + sender + " WEED " + data + " WEED " + params);
 	
 	function gridZoom(snap:Bool = false):Void
 	{
@@ -2278,11 +2044,6 @@ class OLDChartEditorState extends MusicBeatState
 				return;
 			}
 			
-			if (FlxG.keys.justPressed.Z && FlxG.keys.pressed.CONTROL)
-			{
-				undo();
-			}
-			
 			if (FlxG.keys.justPressed.Z && curZoom > 0 && !FlxG.keys.pressed.CONTROL)
 			{
 				--curZoom;
@@ -2425,37 +2186,6 @@ class OLDChartEditorState extends MusicBeatState
 				}
 			}
 		}
-		// textBox.updateHitbox();
-		// if (FlxG.mouse.overlaps(clickForInfo))
-		// {
-		// 	clickForInfo.color = FlxColor.WHITE;
-		// 	// textBox.alpha = 0.5;
-		// 	if (FlxG.mouse.justPressed)
-		// 	{
-		// 		if (FlxG.sound.music.playing)
-		// 		{
-		// 			FlxG.sound.music.pause();
-		// 			if (vocals != null) vocals.pause();
-		// 		}
-		
-		// 		FlxTween.tween(clickForInfo, {alpha: 0}, 0.75);
-		
-		// 		FlxTween.color(textBox, 0.75, FlxColor.BLACK, FlxColor.fromRGB(ClientPrefs.editorUIColor.red, ClientPrefs.editorUIColor.green, ClientPrefs.editorUIColor.blue),
-		// 			{ease: FlxEase.quartOut});
-		// 		FlxTween.tween(textBox, {x: 0, y: 0, alpha: 1}, 0.75, {ease: FlxEase.quartOut});
-		// 		FlxTween.tween(textBox.scale, {x: 8.25806451613, y: 34.2857142857}, 0.75,
-		// 			{
-		// 				ease: FlxEase.quartOut,
-		// 				onComplete: function(shit:FlxTween) {
-		// 					openSubState(new ChartingInfoSubstate());
-		// 				}
-		// 			});
-		// 	}
-		// }
-		// else
-		// {
-		// 	clickForInfo.color = 0xFF8c8c8c;
-		// }
 		
 		_song.bpm = tempBpm;
 		
@@ -2530,11 +2260,7 @@ class OLDChartEditorState extends MusicBeatState
 			var metroInterval:Float = 60 / metronomeStepper.value;
 			var metroStep:Int = Math.floor(((Conductor.songPosition + metronomeOffsetStepper.value) / metroInterval) / 1000);
 			var lastMetroStep:Int = Math.floor(((lastConductorPos + metronomeOffsetStepper.value) / metroInterval) / 1000);
-			if (metroStep != lastMetroStep)
-			{
-				FlxG.sound.play(Paths.sound('Metronome_Tick'));
-				// Logger.log('Ticked');
-			}
+			if (metroStep != lastMetroStep) FlxG.sound.play(Paths.sound('Metronome_Tick'));
 		}
 		
 		lastConductorPos = Conductor.songPosition;
@@ -2661,14 +2387,6 @@ class OLDChartEditorState extends MusicBeatState
 	{
 		if (strumLineNotes != null)
 		{
-			// var noteSkin = new NoteSkinHelper(Paths.noteskin(_song.arrowSkin));
-			
-			// NoteSkinHelper.arrowSkins = [noteSkin.data.playerSkin, noteSkin.data.opponentSkin];
-			// if (_song.lanes > 2) for (i in 2..._song.lanes)
-			// 	NoteSkinHelper.arrowSkins.push(noteSkin.data.extraSkin);
-			
-			// noteSkin.destroy();
-			
 			strumLineNotes.clear();
 			
 			for (i in 0...(_song.keys * _song.lanes))
@@ -2713,8 +2431,7 @@ class OLDChartEditorState extends MusicBeatState
 		
 		final columns:Int = Std.int((_song.keys * _song.lanes) + 1);
 		
-		var light = ClientPrefs.editorBoxColors[0],
-			dark = ClientPrefs.editorBoxColors[1];
+		var light = FlxColor.fromRGB(58, 112, 159), dark = FlxColor.fromRGB(138, 173, 202);
 			
 		inline function prepareGrid(sprite:FlxSprite, columns:Int, rows:Int, key:String, ?sub:Int, alpha:Int = 255):FlxSprite
 		{
@@ -2824,7 +2541,6 @@ class OLDChartEditorState extends MusicBeatState
 		
 		if (!FlxG.save.data.chart_waveformInst && !FlxG.save.data.chart_waveformVoices && !FlxG.save.data.chart_waveformOpponentVoices)
 		{
-			// Logger.log('Epic fail on the waveform lol', WARN);
 			return;
 		}
 		
@@ -2936,7 +2652,7 @@ class OLDChartEditorState extends MusicBeatState
 		
 		var rows:Float = 0;
 		
-		var simpleSample:Bool = true; // samples > 17200;
+		var simpleSample:Bool = true;
 		var v1:Bool = false;
 		
 		if (array == null) array = [[[0], [0]], [[0], [0]]];
@@ -3213,8 +2929,6 @@ class OLDChartEditorState extends MusicBeatState
 		
 		rightIcon.visible = (_song.lanes > 1);
 		
-		// leftIcon.updateOffset = rightIcon.updateOffset = false;
-		
 		leftIcon.changeIcon((isGF && mustHit) ? gfIcon : bfIcon);
 		rightIcon.changeIcon((isGF && !mustHit) ? gfIcon : dadIcon);
 		
@@ -3298,34 +3012,6 @@ class OLDChartEditorState extends MusicBeatState
 			return;
 		}
 		
-		// var skin:NoteSkinHelper = PlayState.noteSkin;
-		
-		// var arrowSkin:Null<String> = _song?.arrowSkin;
-		
-		// if (arrowSkin != null && arrowSkin.length > 0)
-		// {
-		// 	final path = Paths.noteskin(arrowSkin);
-		// 	if (FunkinAssets.exists(path, TEXT))
-		// 	{
-		// 		skin = new NoteSkinHelper(path);
-		// 	}
-		// }
-		// else
-		// {
-		// 	final path = Paths.noteskin('default');
-		// 	if (FunkinAssets.exists(path, TEXT))
-		// 	{
-		// 		skin = new NoteSkinHelper(path);
-		// 	}
-		// }
-		
-		// if (skin != null)
-		// {
-		// 	NoteSkinHelper.instance?.destroy();
-		// 	NoteSkinHelper.keys = _song.keys;
-		// 	NoteSkinHelper.instance = skin;
-		// }
-		
 		if (_song.notes[curSec].changeBPM && _song.notes[curSec].bpm > 0)
 		{
 			Conductor.bpm = _song.notes[curSec].bpm;
@@ -3388,7 +3074,6 @@ class OLDChartEditorState extends MusicBeatState
 				if (note.eventLength > 1) daText.yAdd += 8;
 				curRenderedNoteType.add(daText);
 				daText.sprTracker = note;
-				// Logger.log('Test: ' + i[0], 'startThing: ' + startThing, 'endThing: ' + endThing);
 			}
 		}
 		
@@ -3517,8 +3202,6 @@ class OLDChartEditorState extends MusicBeatState
 		if (isPrevSection) num = -1;
 		var beats:Float = getSectionBeats(curSec + num);
 		note.y = getYfromStrumNotes(daStrumTime - sectionStartTime(), beats);
-		// trace
-		// if(note.y < -150) note.y = -150;
 		return note;
 	}
 	
@@ -3591,7 +3274,6 @@ class OLDChartEditorState extends MusicBeatState
 		{
 			noteDataToCheck = (note.noteData + note.lane * _song.keys);
 			
-			// FlxG.log.add('FOUND EVIL NOTE');
 			_song.notes[curSec].sectionNotes.remove(note.chartData);
 		}
 		else // Events
@@ -3626,9 +3308,6 @@ class OLDChartEditorState extends MusicBeatState
 	
 	private function addNote(strum:Null<Float> = null, data:Null<Int> = null, type:Null<Int> = null):Array<Dynamic>
 	{
-		// curUndoIndex++;
-		// var newsong = _song.notes;
-		//	undos.push(newsong);
 		var noteStrum = getStrumTime(dummyArrow.y * (getSectionBeats() / 4), false) + sectionStartTime();
 		var noteData = Math.floor((FlxG.mouse.x - GRID_SIZE) / GRID_SIZE);
 		var noteSus = 0;
@@ -3666,7 +3345,6 @@ class OLDChartEditorState extends MusicBeatState
 		
 		changeEventSelected();
 		
-		// Logger.log('Note Data: $noteData, Note Strum: $noteStrum, Current Section: $curSec');
 		if (curSelectedNotes.length == 1) strumTimeInputText.text = '' + newNote[0];
 		
 		updateGrid();
@@ -3707,22 +3385,6 @@ class OLDChartEditorState extends MusicBeatState
 			curSelectedNotes.push(note);
 			notes.push(note);
 		}
-	}
-	
-	// will figure this out l8r
-	// lol you didnt so i had to
-	function redo()
-	{
-		// _song = redos[curRedoIndex];
-	}
-	
-	function undo()
-	{
-		// redos.push(_song);
-		undos.pop();
-		// _song.notes = undos[undos.length - 1];
-		///Logger.log('Notes: ${_song.notes});
-		// updateGrid();
 	}
 	
 	function getStrumTime(yPos:Float, doZoomCalc:Bool = true):Float
@@ -3912,78 +3574,7 @@ class OLDChartEditorState extends MusicBeatState
 		
 		toggleMusic(!FlxG.sound.music.playing);
 	}
-} // class ChartingInfoSubstate extends MusicBeatSubstate
-
-// {
-// 	var text:String = '';
-// 	var textGrp:Array<FlxText> = [];
-// 	public function new()
-// 	{
-// 		super();
-// 		text = "Welcome to the Charting Info Hotkey / directions!
-// 		\nPress ESC to close this window.
-// 		\n
-// 		\nLEFT Click - Place a note, or delete a note.
-// 		\nRIGHT Click / Control - Select a note.
-// 		\nQ/E - Decrease/Increase Note Sustain Length
-// 		\nUse the \"Note\" tab to change the note type.
-// 		\nIf a note type is already selected, ALT + LEFT click a note to assign the note to that type.
-// 		\n
-// 		\nW/S or Mouse Wheel - Change Conductor's strum time
-// 		\nA/D - Go to the previous/next section
-// 		\nSpace - Stop/Resume song
-// 		\nLeft/Right - Change Beat Snap
-// 		\nUp/Down - Change Conductor's Strum Time with Snapping
-// 		\nLeft Bracket / Right Bracket - Change Song Playback Rate (SHIFT to go Faster)
-// 		\nALT + Left Bracket / Right Bracket - Reset Song Playback Rate
-// 		\nHold Shift to move 4x faster
-// 		\nZ/X - Zoom in/out
-// 		\n
-// 		\nEsc - Enter charting options menu
-// 		\nEnter - Play your chart in game
-// 		";
-// 		textGrp = [];
-// 		var tipTextArray:Array<String> = text.split('\n');
-// 		for (i in 0...tipTextArray.length)
-// 		{
-// 			var size:Int = (i <= 3) ? 30 : 20;
-// 			var tipText:FlxText = new FlxText(0, 0, 0, tipTextArray[i], 16);
-// 			tipText.setFormat(Paths.DEFAULT_FONT, size, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-// 			tipText.screenCenter(X);
-// 			tipText.y += (i * 14) - 25;
-// 			tipText.ID = i;
-// 			tipText.scrollFactor.set();
-// 			tipText.alpha = 0;
-// 			add(tipText);
-// 			textGrp.push(tipText);
-// 			FlxTween.tween(tipText, {y: (i * 12), alpha: 1}, 0.25, {ease: FlxEase.quadOut, startDelay: 0.01 * i});
-// 		}
-// 	}
-// 	override public function update(elapsed:Float)
-// 	{
-// 		ChartEditorState.textBox.updateHitbox();
-// 		if (FlxG.keys.justPressed.ESCAPE)
-// 		{
-// 			for (text in textGrp)
-// 			{
-// 				FlxTween.cancelTweensOf(text);
-// 				FlxTween.tween(text, {alpha: 0, y: text.y - 5}, 0.25, {ease: FlxEase.quadOut, startDelay: 0.01 * text.ID});
-// 			}
-// 			FlxTween.tween(ChartEditorState.clickForInfo, {alpha: 1}, 0.75, {ease: FlxEase.quartOut, startDelay: 0.25});
-// 			FlxTween.tween(ChartEditorState.textBox, {x: ChartEditorState.bPos.x, y: ChartEditorState.bPos.y, alpha: 0.6}, 0.75, {ease: FlxEase.quartOut, startDelay: 0.25});
-// 			FlxTween.color(ChartEditorState.textBox, 0.75, FlxColor.fromRGB(ClientPrefs.editorUIColor.red, ClientPrefs.editorUIColor.green, ClientPrefs.editorUIColor.blue), FlxColor.BLACK,
-// 				{ease: FlxEase.quartOut, startDelay: 0.25});
-// 			FlxTween.tween(ChartEditorState.textBox.scale, {x: 1, y: 1}, 0.75,
-// 				{
-// 					ease: FlxEase.quartOut,
-// 					startDelay: 0.25,
-// 					onComplete: function(shit:FlxTween) {
-// 						close();
-// 					}
-// 				});
-// 		}
-// 	}
-// }
+} 
 
 class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 {
@@ -3993,7 +3584,7 @@ class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 		'Play from beginning',
 		'Play from here',
 		'Set start time',
-		'Play from start time' /*, 'Botplay'*/,
+		'Play from start time',
 		'Exit to Editor Menu'
 	]; // shamelessly stolen from andromeda im sorry
 	var curSelected:Int = 0;
@@ -4014,14 +3605,10 @@ class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 		{
 			var item = new Alphabet(0, 70 * i, menuItems[i], true);
 			item.isMenuItem = true;
+			item.changeAxis = Y;
 			item.targetY = i;
 			item.scrollFactor.set();
-			// if(menuItems[i] == 'Botplay'){
-			// 	if(PlayState.instance.cpuControlled)
-			// 		item.color = FlxColor.GREEN;
-			// 	else
-			// 		item.color = FlxColor.RED;
-			// }
+			
 			grpMenuShit.add(item);
 		}
 		
@@ -4034,10 +3621,9 @@ class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 	
 	override public function update(elapsed:Float)
 	{
-		if (FlxG.keys.justPressed.ESCAPE && canexit)
-		{
-			close();
-		}
+		super.update(elapsed);
+		
+		if (FlxG.keys.justPressed.ESCAPE && canexit) close();
 		
 		var upP = controls.UI_UP_P;
 		var downP = controls.UI_DOWN_P;
@@ -4059,19 +3645,6 @@ class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 					OLDChartEditorState.playSongFromTimestamp(OLDChartEditorState.startTime);
 				case 'Set start time':
 					OLDChartEditorState.startTime = FlxG.sound.music.time;
-				// close();
-				// case 'Botplay':
-				// 	PlayState.instance.cpuControlled = !PlayState.instance.cpuControlled;
-				// 	PlayState.changedDifficulty = true;
-				// 	PlayState.instance.botplayTxt.visible = PlayState.instance.cpuControlled;
-				// 	PlayState.instance.botplayTxt.alpha = 1;
-				// 	PlayState.instance.botplaySine = 0;
-				// 	Logger.log('Botplay: ${PlayState.instance.cpuControlled}');
-				// 	if(PlayState.instance.cpuControlled)
-				// 		grpMenuShit.members[curSelected].color = FlxColor.GREEN;
-				// 	else
-				// 		grpMenuShit.members[curSelected].color = FlxColor.RED;
-				// 	// close();
 				case 'Exit to Editor Menu':
 					FlxG.switchState(() -> new MasterEditorMenu());
 					FunkinSound.playMusic(Paths.music('freakyMenu'));
@@ -4096,13 +3669,8 @@ class ChartingOptionsSubmenuOLD extends MusicBeatSubstate
 			bullShit++;
 			
 			item.alpha = 0.6;
-			// item.setGraphicSize(Std.int(item.width * 0.8));
 			
-			if (item.targetY == 0)
-			{
-				item.alpha = 1;
-				// item.setGraphicSize(Std.int(item.width));
-			}
+			if (item.targetY == 0) item.alpha = 1;
 		}
 		Logger.log('Current Selected Item: ${menuItems[curSelected]}');
 	}

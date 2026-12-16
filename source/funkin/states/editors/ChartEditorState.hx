@@ -12,7 +12,6 @@ import lime.media.AudioBuffer;
 
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
-import openfl.utils.Assets as OpenFlAssets;
 import openfl.geom.Rectangle;
 
 import flixel.FlxG;
@@ -21,18 +20,13 @@ import flixel.FlxSprite;
 import flixel.util.FlxTimer;
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.transition.FlxTransitionableState;
-import flixel.addons.ui.FlxUICheckBox;
-import flixel.addons.ui.FlxUIInputText;
-import flixel.addons.ui.FlxUINumericStepper;
-import flixel.addons.ui.FlxUISlider;
-import flixel.addons.ui.FlxUITabMenu;
+
 import flixel.math.FlxPoint;
 import flixel.tweens.FlxTween;
 import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
 import flixel.util.FlxSort;
 import flixel.util.FlxGradient;
-import flixel.addons.ui.FlxUI;
 import flixel.group.FlxGroup;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxAxes;
@@ -42,7 +36,6 @@ import funkin.data.StageData;
 import funkin.data.CharacterData;
 import funkin.backend.Difficulty;
 import funkin.data.Song;
-import funkin.states.substates.Prompt;
 import funkin.backend.Conductor.BPMChangeEvent;
 import funkin.data.Song;
 import funkin.scripting.*;
@@ -120,7 +113,6 @@ class OurLittleFriend extends FlxSprite
 			offset.x += offsets.get(dir)[0] * scale.x;
 			offset.y += offsets.get(dir)[1] * scale.y;
 		}
-		// else offset.set();
 	}
 }
 
@@ -129,8 +121,6 @@ class OurLittleFriend extends FlxSprite
 class ChartEditorState extends haxe.ui.backend.flixel.UIState
 {
 	public static var instance:ChartEditorState;
-	
-	public var notetypeScripts:Map<String, FunkinScript> = [];
 	
 	public static var noteTypeList:Array<String> = // Used for backwards compatibility with 0.1 - 0.3.2 charts, though, you should add your hardcoded custom note types here too.
 		[
@@ -153,8 +143,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	
 	public static var camHUD:FlxCamera;
 	
-	var undos = [];
-	var redos = [];
 	var eventStuff:Array<Array<String>> = [
 		['', "Nothing. Yep, that's right."],
 		[
@@ -251,11 +239,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		]
 	];
 	
-	public var variables:Map<String, Dynamic> = new Map();
-	
 	public var ui:ChartEditorUI;
-	
-	public static var goToPlayState:Bool = false;
 	
 	/**
 	 * Array of notes showing when each section STARTS in STEPS
@@ -263,18 +247,12 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	 */
 	public static var curSec:Int = 0;
 	
-	public static var lastSection:Int = 0;
 	private static var lastSong:String = '';
 	
 	var camPos:FlxObject;
 	var strumLine:FlxSprite;
 	var quant:AttachedSprite;
 	var strumLineNotes:FlxTypedGroup<StrumNote>;
-	var curSong:String = 'Test';
-	var amountSteps:Int = 0;
-	var bullshitUI:FlxGroup;
-	
-	var highlight:FlxSprite;
 	
 	public static var GRID_SIZE:Int = 40;
 	
@@ -298,12 +276,10 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	var nextGridBG:FlxSprite;
 	var prevGridBG:FlxSprite;
 	
-	var daquantspot = 0;
 	var curEventSelected:Int = 0;
-	var curUndoIndex = 0;
-	var curRedoIndex = 0;
 	
 	public static var song:Song = null;
+	public static var chartPath:String;
 	
 	/*
 	 * WILL BE THE CURRENT / LAST PLACED NOTE
@@ -335,11 +311,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	public static var initialKeyCount:Int = 4;
 	public static var startTime:Float = 0;
 	
-	var text:String = "";
-	
-	public static var textBox:FlxSprite;
-	public static var clickForInfo:FlxText;
-	public static var bPos:FlxPoint;
 	public static var vortex:Bool = false;
 	
 	var vortexControlArray:Array<Bool>;
@@ -370,8 +341,10 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		if (song == null)
 		{
 			Difficulty.reset();
+
+			song = Chart.fromPath(Paths.json('test/charts/normal'));
+			chartPath = Paths.json('test/charts/normal');
 			
-			song = getDefaultSong();
 			addSection();
 		}
 		
@@ -382,14 +355,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		add(audio = new PlayableSong());
 		
-		// if (PlayState.noteSkin != null)
-		// {
-		// 	NoteSkinHelper.keys = song.keys;
-		// }
-		
 		// Updating Discord Rich Presence
-		// DiscordClient.changePresence("Chart Editor", StringTools.replace(song.song, '-', ' '));
-		DiscordClient.changePresence("Chart Editor", "Uhm idk mane burp");
+		DiscordClient.changePresence("Chart Editor", song.song.replace('-', '' ));
 		
 		FlxG.cameras.reset();
 		camHUD = new FunkinCamera();
@@ -422,16 +389,12 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		dadIcon = CharacterParser.fetchInfo(song.player2).healthicon;
 		gfIcon = CharacterParser.fetchInfo(song.gfVersion).healthicon;
 		
-		// var eventIcon:FlxSprite = new FlxSprite(-GRID_SIZE - 5, -90).loadGraphic(Paths.image('eventArrow'));
 		leftIcon = new HealthIcon(bfIcon);
 		leftIcon.frameCount = CharacterParser.fetchInfo(song.player1).icon_count;
 		rightIcon = new HealthIcon(dadIcon);
 		rightIcon.frameCount = CharacterParser.fetchInfo(song.player2).icon_count;
 		cameraIcon = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/camera'));
 		
-		// eventIcon.setGraphicSize(30, 30);
-		
-		// add(eventIcon);
 		add(leftIcon);
 		add(rightIcon);
 		add(cameraIcon);
@@ -508,26 +471,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		updateGrid();
 	}
 	
-	public static function getDefaultSong():Song
-	{
-		return {
-			song: 'test',
-			trackSwap: false,
-			notes: [],
-			events: [],
-			bpm: 150,
-			needsVoices: true,
-			arrowSkins: ['default', 'default'],
-			player1: 'bf',
-			player2: 'dad',
-			gfVersion: 'gf',
-			speed: 1,
-			stage: 'stage',
-			keys: 4,
-			lanes: 2
-		};
-	}
-	
 	public override function destroy():Void
 	{
 		FlxG.mouse.visible = false;
@@ -578,13 +521,13 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	
 	inline function reloadGradient():Void
 	{
-		if (ClientPrefs.editorGradVis)
+		if (!ClientPrefs.lowQuality)
 		{
 			gradient.revive();
 			gradient.loadGraphic(FlxGradient.createGradientBitmapData(1, FlxG.height * 4, [
-				ClientPrefs.editorGradColors[0],
-				ClientPrefs.editorGradColors[1],
-				ClientPrefs.editorGradColors[0],
+				FlxColor.fromRGB(83, 21, 78),
+				FlxColor.fromRGB(21, 62, 83),
+				FlxColor.fromRGB(83, 21, 78),
 			]));
 			gradient.screenCenter(X);
 			gradient.scrollFactor.set();
@@ -1114,8 +1057,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 			}
 		});
 		
-		if (metronomeVolume > 0 && Math.floor(Conductor.getBeat(lastConductorPos)) != Math.floor(Conductor.getBeat(Conductor.songPosition))) FlxG.sound.play(Paths.sound('Metronome_Tick'),
-			metronomeVolume);
+		if (metronomeVolume > 0 && Math.floor(Conductor.getBeat(lastConductorPos)) != Math.floor(Conductor.getBeat(Conductor.songPosition)))
+			FlxG.sound.play(Paths.sound('Metronome_Tick'), metronomeVolume);
 			
 		playbackSpeed = FlxMath.bound(playbackSpeed, .5, 3);
 		
@@ -1223,7 +1166,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 			];
 		}
 		
-		if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.S) return saveLevel();
+		if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.S) return saveChart('song', FlxG.keys.pressed.SHIFT);
 		
 		if (FlxG.keys.justPressed.ENTER) return enterSong();
 		
@@ -1236,11 +1179,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 			FlxG.switchState(new funkin.states.editors.MasterEditorMenu());
 			FunkinSound.playMusic(Paths.music('freakyMenu'));
 			return;
-		}
-		
-		if (FlxG.keys.justPressed.Z && FlxG.keys.pressed.CONTROL)
-		{
-			undo();
 		}
 		
 		if (FlxG.keys.justPressed.Z && curZoom > 0 && !FlxG.keys.pressed.CONTROL)
@@ -1272,7 +1210,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		// ARROW VORTEX SHIT NO DEADASS
 		
-		if (FlxG.keys.pressed.W || FlxG.keys.pressed.S)
+		if ((FlxG.keys.pressed.W || FlxG.keys.pressed.S) && !FlxG.keys.pressed.CONTROL)
 		{
 			resetLittleFriends();
 			toggleMusic(false);
@@ -1461,15 +1399,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	{
 		if (strumLineNotes != null)
 		{
-			// rewriting noteskin shit i will add this back later
-			// var noteSkin = new NoteSkinHelper(Paths.noteskin(song.arrowSkin));
-			
-			// NoteSkinHelper.arrowSkins = [noteSkin.data.playerSkin, noteSkin.data.opponentSkin];
-			// if (song.lanes > 2) for (i in 2...song.lanes)
-			// 	NoteSkinHelper.arrowSkins.push(noteSkin.data.extraSkin);
-			
-			// noteSkin.destroy();
-			
 			strumLineNotes.clear();
 			
 			for (i in 0...(song.keys * song.lanes))
@@ -1514,8 +1443,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		final columns:Int = Std.int((song.keys * song.lanes) + 1);
 		
-		var light = ClientPrefs.editorBoxColors[0],
-			dark = ClientPrefs.editorBoxColors[1];
+		var light = FlxColor.fromRGB(58, 112, 159),
+			dark = FlxColor.fromRGB(138, 173, 202);
 			
 		inline function prepareGrid(sprite:FlxSprite, columns:Int, rows:Int, key:String, ?sub:Int, alpha:Int = 255):FlxSprite
 		{
@@ -1701,7 +1630,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		var rows:Float = 0;
 		
-		var simpleSample:Bool = true; // samples > 17200;
+		var simpleSample:Bool = true;
 		var v1:Bool = false;
 		
 		if (array == null) array = [[[], []], [[], []]];
@@ -1922,10 +1851,10 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		else
 		{
 			updateGrid();
-			updateWaveform();
-			resetLittleFriends();
 		}
 		updateSectionUI();
+		updateWaveform();
+		resetLittleFriends();
 	}
 	
 	function updateSectionUI():Void
@@ -2061,7 +1990,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 				if (note.eventLength > 1) daText.yAdd += 8;
 				curRenderedNoteType.add(daText);
 				daText.sprTracker = note;
-				// Logger.log('test: ' + i[0], 'startThing: ' + startThing, 'endThing: ' + endThing);
 			}
 		}
 		
@@ -2190,8 +2118,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		if (isPrevSection) num = -1;
 		var beats:Float = getSectionBeats(curSec + num);
 		note.y = getYfromStrumNotes(daStrumTime - sectionStartTime(), beats);
-		// trace
-		// if(note.y < -150) note.y = -150;
 		return note;
 	}
 	
@@ -2263,8 +2189,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		if (note.noteData > -1) // Normal Notes
 		{
 			noteDataToCheck = (note.noteData + note.lane * song.keys);
-			
-			// FlxG.log.add('FOUND EVIL NOTE');
 			song.notes[curSec].sectionNotes.remove(note.chartData);
 		}
 		else // Events
@@ -2302,9 +2226,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	
 	private function addNote(strum:Null<Float> = null, data:Null<Int> = null, type:Null<Int> = null):Array<Dynamic>
 	{
-		// curUndoIndex++;
-		// var newsong = song.notes;
-		//	undos.push(newsong);
 		var noteStrum = getStrumTime(dummyArrow.y * (getSectionBeats() / 4), false) + sectionStartTime();
 		var noteData = Math.floor((FlxG.mouse.x - GRID_SIZE) / GRID_SIZE);
 		var noteSus = 0;
@@ -2384,7 +2305,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		}
 	}
 	
-	function mirrorNotes(notesArray:Array<Dynamic>, axes:flixel.util.FlxAxes = X):Void
+	function mirrorNotes(notesArray:Array<Dynamic>, axes:FlxAxes = X):Void
 	{
 		if (notesArray.length > 0)
 		{
@@ -2467,22 +2388,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	
 	inline function getStrumline(index:Int):Int return Std.int(index / song.keys);
 	
-	// will figure this out l8r
-	// lol you didnt so i had to
-	function redo()
-	{
-		// song = redos[curRedoIndex];
-	}
-	
-	function undo()
-	{
-		// redos.push(song);
-		undos.pop();
-		// song.notes = undos[undos.length - 1];
-		///Logger.log('Notes: ${song.notes}');
-		// updateGrid();
-	}
-	
 	function getStrumTime(yPos:Float, doZoomCalc:Bool = true):Float
 	{
 		var leZoom:Float = zoomList[curZoom];
@@ -2550,57 +2455,57 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		song.events = [];
 		updateGrid();
 	}
-	
-	private function saveLevel()
-	{
-		if (song.events != null && song.events.length > 1) song.events.sort(sortByTime);
-		var json =
-			{
-				"song": song
-			};
-			
-		var data:String = Json.stringify(json, "\t");
-		
-		if ((data != null) && (data.length > 0))
-		{
-			FileUtil.saveFile(data.trim(), Paths.sanitize(song.song) + '.json', onSaveComplete, onSaveCancel);
-		}
-	}
-	
+
 	function sortByTime(Obj1:Array<Dynamic>, Obj2:Array<Dynamic>):Int
 	{
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1[0], Obj2[0]);
 	}
 	
-	private function saveEvents()
+	private function saveChart(type:String = 'song', dialog:Bool = true)
 	{
-		if (song.events != null && song.events.length > 1) song.events.sort(sortByTime);
-		var eventsSong:Dynamic =
-			{
-				events: song.events
-			};
-		var json =
-			{
-				"song": eventsSong
-			}
-			
-		var data:String = Json.stringify(json, "\t");
-		
-		if ((data != null) && (data.length > 0))
+		function onSaveComplete(path:String)
 		{
-			FileUtil.saveFile(data.trim(), "events.json", onSaveComplete, onSaveCancel);
+			final song = path.withoutDirectory().withoutExtension();
+			
+			ToolKitUtils.makeNotification('Song File Saving', 'Song ($song) was successfully saved.', Success);
+			FlxG.sound.play(Paths.sound('ui/success'));
+		}
+
+		function onSaveCancel()
+		{
+			ToolKitUtils.makeNotification('Song File Saving', 'Song saving was canceled.', Info);
+			FlxG.sound.play(Paths.sound('ui/warn'));
+		}
+		
+		if (type == 'song')
+		{
+			if (song.events != null && song.events.length > 1) song.events.sort(sortByTime);
+			var json = {"song": song};
+				
+			var data:String = Json.stringify(json, "\t");
+			
+			if ((data != null) && (data.length > 0))
+			{
+				if (dialog) FileUtil.saveFile(data.trim(), Paths.sanitize(song.song) + '.json', onSaveComplete, onSaveCancel);
+				else
+				{
+					onSaveComplete(chartPath);
+					
+					FileUtil.saveFileToPath(data.trim(), chartPath);
+				}
+			}
+		}
+		else if (type == 'events')
+		{
+			if (song.events != null && song.events.length > 1) song.events.sort(sortByTime);
+			var eventsSong:Dynamic = {events: song.events};
+			var json = {"song": eventsSong}
+				
+			var data:String = Json.stringify(json, "\t");
+			
+			if ((data != null) && (data.length > 0)) FileUtil.saveFile(data.trim(), "events.json", onSaveComplete, onSaveCancel);
 		}
 	}
-	
-	function onSaveComplete(path:String):Void
-	{
-		FlxG.log.notice("Successfully saved LEVEL DATA.");
-	}
-	
-	/**
-	 * Called when the save file dialog is cancelled.
-	 */
-	function onSaveCancel():Void {}
 	
 	function getSectionBeats(?section:Int):Null<Int>
 	{

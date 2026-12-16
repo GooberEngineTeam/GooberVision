@@ -639,7 +639,7 @@ class PlayState extends MusicBeatState
 		persistentUpdate = true;
 		persistentDraw = true;
 		
-		SONG ??= Chart.fromPath(Paths.json('test/test'));
+		SONG ??= Chart.fromPath(Paths.json('test/charts/normal'));
 		
 		Conductor.mapBPMChanges(SONG);
 		Conductor.bpm = SONG.bpm;
