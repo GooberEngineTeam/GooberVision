@@ -17,6 +17,54 @@ class FlxMacro
 	public static macro function buildFlxSprite():Array<haxe.macro.Expr.Field>
 	{
 		var fields:Array<haxe.macro.Expr.Field> = Context.getBuildFields();
+
+		fields.push(
+			{
+				name: "localX",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
+				pos: Context.currentPos(),
+			});
+
+		fields.push(
+			{
+				name: "localY",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
+				pos: Context.currentPos(),
+			});
+
+		fields.push(
+			{
+				name: "localAngle",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
+				pos: Context.currentPos(),
+			});
+
+		fields.push(
+			{
+				name: "localScale",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :flixel.math.FlxPoint, macro new flixel.math.FlxPoint(1, 1)),
+				pos: Context.currentPos(),
+			});
+
+		fields.push(
+			{
+				name: "localAlpha",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{1}),
+				pos: Context.currentPos(),
+			});
+
+		fields.push(
+			{
+				name: "localVisible",
+				access: [haxe.macro.Expr.Access.APublic],
+				kind: haxe.macro.Expr.FieldType.FVar(macro :Bool, macro $v{true}),
+				pos: Context.currentPos(),
+			});
 		
 		fields.push(
 			{

@@ -4,7 +4,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.keyboard.FlxKey;
 import flixel.text.FlxText;
 
-import funkin.objects.ScrollingText;
+import funkin.objects.LongText;
 import funkin.states.editors.ModMetaEditorState;
 import funkin.states.editors.MasterEditorMenu;
 
@@ -20,11 +20,11 @@ class ModsState extends MusicBeatState
 	
 	var bg:FlxSprite;
 	var txtbox:FlxSprite;
-	var listtxt:FlxTypedGroup<ScrollingText>;
+	var listtxt:FlxTypedGroup<LongText>;
 	var box:FlxSprite;
 	var description:FlxText;
 	var checkbox:FlxSprite;
-	var name:ScrollingText;
+	var name:LongText;
 	var icon:FlxSprite;
 	
 	var selectorArrow:FlxText;
@@ -77,13 +77,13 @@ class ModsState extends MusicBeatState
 		txtbox.screenCenter(Y);
 		add(txtbox);
 		
-		listtxt = new FlxTypedGroup<ScrollingText>();
+		listtxt = new FlxTypedGroup<LongText>();
 		add(listtxt);
 
 		for (i in 0...modList.length)
 		{
-			var modFolderName:ScrollingText = new ScrollingText(txtbox.x + 5, txtbox.y + 5 + (15 * i), modList[i].folder, 18);
-			modFolderName.setFormat(Paths.DEFAULT_FONT, 18, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			var modFolderName:LongText = new LongText(txtbox.x + 5, txtbox.y + 5 + (15 * i), 145, 100, Paths.DEFAULT_FONT, 18, FlxColor.WHITE);
+			modFolderName.text = modList[i].folder;
 			modFolderName.ID = i;
 			listtxt.add(modFolderName);
 		}
@@ -98,10 +98,8 @@ class ModsState extends MusicBeatState
 		box.screenCenter().x += 125;
 		add(box);
 		
-		name = new ScrollingText(402, 135, 'Test Mod', 40);
-		name.setFormat(Paths.DEFAULT_FONT, 40, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		name.clipWidth = 475;
-		name.delay = 2;
+		name = new LongText(402, 135, 475, 100, Paths.DEFAULT_FONT, 40, FlxColor.WHITE);
+		name.text = 'Test Mod';
 		add(name);
 
 		indicator = new FlxText(875, 135, 0, '[1/1]', 40);
@@ -196,8 +194,7 @@ class ModsState extends MusicBeatState
 		icon.setPosition(box.x + 15, box.y);
 		
 		name.text = (pack == null ? modList[curDir].folder : pack.name);
-		name.resetText();
-		if (name.tooLong) name.initMove();
+		name.scrolling = true;
 
 		indicator.text = '[${(curDir + 1)}/${modList.length}]';
 		
@@ -291,8 +288,8 @@ class ModsState extends MusicBeatState
 		
 		for (i in 0...modList.length)
 		{
-			if (listtxt.members[i].text == topMod) listtxt.members[i].color = FlxColor.YELLOW;
-			else listtxt.members[i].color = (listtxt.members[i].text == modList[i].folder && modList[i].enabled) ? FlxColor.LIME : FlxColor.WHITE;
+			if (listtxt.members[i].text == topMod) listtxt.members[i].textColor = FlxColor.YELLOW;
+			else listtxt.members[i].textColor = (listtxt.members[i].text == modList[i].folder && modList[i].enabled) ? FlxColor.LIME : FlxColor.WHITE;
 		}
 	}
 }
