@@ -79,7 +79,7 @@ class OurLittleFriend extends FlxSprite
 			animation.addByPrefix('up', 'u', 24, false);
 			animation.addByPrefix('right', 'r', 24, false);
 			
-			setGraphicSize(100);
+			setGraphicSize(75);
 			updateHitbox();
 			
 			buildOffsets(basePath);
@@ -248,6 +248,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	public static var curSec:Int = 0;
 	
 	private static var lastSong:String = '';
+
+	var bpmTxt:FlxText;
 	
 	var camPos:FlxObject;
 	var strumLine:FlxSprite;
@@ -295,6 +297,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	var cameraIcon:FlxSprite;
 	
 	var currentSongName:String;
+
+	var zoomTxt:FlxText;
 	
 	var zoomList:Array<Float> = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24];
 	var curZoom:Int = 2;
@@ -376,7 +380,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.scrollFactor.set();
 		add(bg);
-		createFriends();
 		
 		gridLayer = new FlxTypedGroup<FlxSprite>();
 		add(gridLayer);
@@ -425,6 +428,11 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		Conductor.mapBPMChanges(song);
 		
 		gridZoom(true);
+
+		bpmTxt = new FlxText(10, 30, 0, "", 16);
+		bpmTxt.scrollFactor.set();
+		bpmTxt.camera = camHUD;
+		add(bpmTxt);
 		
 		strumLine = new FlxSprite(0, 50).makeGraphic(Std.int(GRID_SIZE * ((song.keys * song.lanes) + 1)), 4);
 		add(strumLine);
@@ -442,8 +450,16 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		dummyArrow = new FlxSprite().makeGraphic(GRID_SIZE, GRID_SIZE);
 		add(dummyArrow);
+
+		zoomTxt = new FlxText(10, 600, 0, "Zoom: 1 / 1", 16);
+		zoomTxt.scrollFactor.set();
+		zoomTxt.camera = camHUD;
+		add(zoomTxt);
+		bpmTxt.y = zoomTxt.y + 20;
 		
 		buildUI();
+
+		createFriends();
 		
 		prepareNotesUI();
 		prepareEventsUI();
@@ -462,10 +478,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		selectionBox.kill();
 		add(selectionBox);
 		
-		if (lastSong != currentSongName)
-		{
-			changeSection();
-		}
+		if (lastSong != currentSongName) changeSection();
 		lastSong = currentSongName;
 		
 		updateGrid();
@@ -482,7 +495,8 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	{
 		root.cameras = [camHUD];
 		
-		add(ui = new ChartEditorUI(this));
+		ui = new ChartEditorUI(this);
+		add(ui);
 	}
 	
 	function createFriends()
@@ -494,18 +508,22 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		littleBF.setPosition(210, FlxG.height - littleBF.height - 50);
 		littleBF.scrollFactor.set();
 		littleBF.camera = camHUD;
+
+		littleBF.x += 50;
+		littleBF.y -= 150;
 		
 		littleDad = new OurLittleFriend(isInfry ? "opp" : 'fella');
 		littleDad.setPosition(10, FlxG.height - littleDad.height - 50);
 		littleDad.scrollFactor.set();
 		littleDad.camera = camHUD;
+
+		littleDad.x += 50;
+		littleDad.y -= 150;
 		
 		littleStage = new FlxSprite().loadGraphic(Paths.image('editors/chartEditor/friends/${isInfry ? "stage" : 'platform'}'));
+		littleStage.setScale(littleDad.scale.x, littleDad.scale.x, true);
+		littleStage.setPosition(littleDad.x, littleDad.y + littleDad.height + (isInfry ? -10 : 0));
 		littleStage.scrollFactor.set();
-		littleStage.scale.set(littleDad.scale.x, littleDad.scale.x);
-		littleStage.updateHitbox();
-		littleStage.x = littleDad.x;
-		littleStage.y = littleDad.y + littleDad.height + (isInfry ? -10 : 0);
 		littleStage.camera = camHUD;
 		
 		add(littleStage);
@@ -911,6 +929,15 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		final mouseControl:Bool = (!ToolKitUtils.isHaxeUIHovered(camHUD));
 		
 		ToolKitUtils.update();
+
+		for (friends in [littleStage, littleDad, littleBF])
+		{
+			if (friends != null)
+			{
+				if (ui.songDialog.tv1.selectedPage.id == "charting") friends.visible = true;
+				else friends.visible = false;
+			}
+		}
 		
 		var keyboardControl:Bool = (ToolKitUtils.currentFocus == null);
 		
@@ -1008,7 +1035,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		audio.pitch = playbackSpeed;
 		
-		ui.songDialog.bpmTxt.text = '${calculateTime(FlxMath.roundDecimal(audio.time, 2))} / ${calculateTime(audio.songLength)} - Beat Snap: ${quantization}th'
+		bpmTxt.text = '${calculateTime(FlxMath.roundDecimal(audio.time, 2))} / ${calculateTime(audio.songLength)} - Beat Snap: ${quantization}th'
 			+ '\nSection: $curSec - Step: $curStep - Beat: ${FlxMath.roundDecimal(curDecBeat, 2)}';
 			
 		var playedSound:Array<Bool> = [for (_ in 0...song.lanes) false]; // Prevents ouchy sex sounds
@@ -1378,7 +1405,7 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		var daZoom:Float = zoomList[curZoom];
 		var zoomThing:String = '1 / ' + daZoom;
 		if (daZoom < 1) zoomThing = Math.round(1 / daZoom) + ' / 1';
-		ui.songDialog.zoomTxt.text = 'Zoom: ' + zoomThing;
+		zoomTxt.text = 'Zoom: ' + zoomThing;
 		reloadGridLayer();
 	}
 	

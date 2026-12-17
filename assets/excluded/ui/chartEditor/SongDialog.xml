@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<collapsible-dialog id="_SongTab" title="Chart Editor" width="410" height="498" style="padding: 5px;" closable="false" draggable="false">
+<collapsible-dialog id="_SongTab" title="Chart Editor" width="410" height="580" style="padding: 5px;" closable="false" draggable="false">
 	<tabview id="tv1" width="100%" height="100%" styleName="full-width-buttons">
-		<vbox text="Charting" width="100%" style="padding: 5px;">
+		<vbox text="Charting" width="100%" style="padding: 5px;" id="charting">
 			
 			<hbox style="spacing: 15px;" width="100%">
 				<vbox>
@@ -59,18 +59,10 @@
 			<spacer height="5"/>
 			<rule/>
 			<spacer height="5"/>
-
-			<hbox width="100%">
-				<label id="zoomTxt" text="Zoom 1 / 1" horizontalAlign="left"/>
-			</hbox>
-
-			<hbox width="100%">
-				<label id="bpmTxt" text="hi" horizontalAlign="left"/>
-			</hbox>
 			
 		</vbox>
 
-		<vbox text="Events" width="100%" style="padding: 5px;">
+		<vbox text="Events" width="100%" style="padding: 5px;" id="events">
 			<grid width="100%" columns="2">
 				<label text="Event:" width="45" verticalAlign="center"/>
 				<dropdown searchable="true" width="100%" searchPrompt="" id="eventDropdown">
@@ -134,7 +126,7 @@
 			<button text="Clear all Events" id="clearEventsButton" horizontalAlign="center" style="background-color: #a01926;"/>
 		</vbox>
 
-		<vbox text="Note" width="100%" style="padding: 5px;">
+		<vbox text="Note" width="100%" style="padding: 5px;" id="note">
 			<grid width="100%" columns="2">
 				<label text="Note Type:" width="80" verticalAlign="center"/>
 				<dropdown searchable="true" width="100%" searchPrompt="" id="noteTypeDropdown">
@@ -177,7 +169,7 @@
 			<button text="Clear all Notes" id="clearNotesButton" horizontalAlign="center" style="background-color: #a01926;"/>
 		</vbox>
 
-		<vbox text="Section" width="100%" style="padding: 5px;">
+		<vbox text="Section" width="100%" style="padding: 5px;" id="section">
 			<checkbox text="Camera focused on player?" id="mustHitCheckbox" verticalAlign="center" tooltip="If disabled, the camera will be focused on the opponent instead of the player."/>
 			<checkbox text="Girlfriend sings?" id="gfSectionCheckbox" verticalAlign="center" tooltip="If enabled, Girlfriend will sing instead of the currently focused character."/>
 			
@@ -226,7 +218,7 @@
 			<button text="Clear Section" id="clearSectionButton" horizontalAlign="center" style="background-color: #a01926;" tooltip="Clears all notes and events in the current section, if their respective checkboxes in Inclusions are checked."/>
 		</vbox>
 
-		<vbox text="Song" width="100%" style="padding: 5px;">
+		<vbox text="Song" width="100%" style="padding: 5px;" id="song">
 			<grid width="100%" columns="2">
 				<label text="Song Title:" width="80" verticalAlign="center"/>
 				<textfield width="100%" id="songNameField" horizontalAlign="right" text="Bopeebo"/>
@@ -329,7 +321,7 @@
 			</hbox>
 		</vbox>
 
-		<vbox text="Skins" width="100%" style="padding: 5px;">
+		<vbox text="Skins" width="100%" style="padding: 5px;" id="skins">
 			<hbox width="100%" style="spacing: 10px;">
 				<vbox width="100%">
 					<label text="P1 Note Skin:" horizontalAlign="center"/>
