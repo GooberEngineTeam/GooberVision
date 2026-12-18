@@ -278,13 +278,13 @@ class Project extends HXProject
 	 */
 	function configureMacros()
 	{
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxSprite())', 'flixel.FlxSprite')");
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxCamera())', 'flixel.FlxCamera')");
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxGraphic())', 'flixel.graphics.FlxGraphic')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxSprite())', 'flixel.FlxSprite')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxCamera())', 'flixel.FlxCamera')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxGraphic())', 'flixel.graphics.FlxGraphic')");
 		
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxDrawBaseItem())', 'flixel.graphics.tile.FlxDrawBaseItem')");
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawQuadsItem')");
-		addHaxeMacro("addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxDrawBaseItem())', 'flixel.graphics.tile.FlxDrawBaseItem')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawQuadsItem')");
+		addHaxeMacro("addMetadata('@:build(funkin.utils.macro.FlxMacro.buildFlxDrawItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')");
 
 		if (VIDEOS_ALLOWED.isEnabled(this)) addHaxeMacro("addMetadata('@:nullSafety(Off)', 'hxvlc.openfl.Video')");
 		

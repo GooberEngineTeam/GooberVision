@@ -1,6 +1,6 @@
 package funkin.states;
 
-import funkin.backend.macro.GitMacro;
+import funkin.utils.macro.GitMacro;
 
 import flixel.FlxCamera;
 import flixel.FlxG;

@@ -1,4 +1,4 @@
-package funkin.group;
+package extensions.funkincrew.group;
 
 import flixel.util.FlxColor;
 import flixel.FlxG;

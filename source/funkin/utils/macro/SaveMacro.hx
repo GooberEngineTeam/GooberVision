@@ -1,4 +1,4 @@
-package funkin.backend.macro;
+package funkin.utils.macro;
 
 // da ta 5 5 5 5 5 5 5
 // sorry if its a bit messy and incomplete macros are confusing !

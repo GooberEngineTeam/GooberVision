@@ -30,7 +30,7 @@ enum abstract UnderlayType(String) to String from String
  * 
  * for better reference on this look at keybinds
  */
-@:build(funkin.backend.macro.SaveMacro.buildSaveVars('im gonna make this do smth later okay just not rn'))
+@:build(funkin.utils.macro.SaveMacro.buildSaveVars('im gonna make this do smth later okay just not rn'))
 class ClientPrefs
 {
 	// debug ------------------------------------------------------------------------//

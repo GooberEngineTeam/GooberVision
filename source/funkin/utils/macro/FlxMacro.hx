@@ -1,4 +1,4 @@
-package funkin.backend.macro;
+package funkin.utils.macro;
 
 #if macro
 import haxe.macro.Expr;
@@ -25,7 +25,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
 				pos: Context.currentPos(),
 			});
-
+			
 		fields.push(
 			{
 				name: "localY",
@@ -33,7 +33,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
 				pos: Context.currentPos(),
 			});
-
+			
 		fields.push(
 			{
 				name: "localAngle",
@@ -41,7 +41,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{0}),
 				pos: Context.currentPos(),
 			});
-
+			
 		fields.push(
 			{
 				name: "localScale",
@@ -49,7 +49,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :flixel.math.FlxPoint, macro new flixel.math.FlxPoint(1, 1)),
 				pos: Context.currentPos(),
 			});
-
+			
 		fields.push(
 			{
 				name: "localAlpha",
@@ -57,7 +57,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :Float, macro $v{1}),
 				pos: Context.currentPos(),
 			});
-
+			
 		fields.push(
 			{
 				name: "localVisible",
@@ -65,7 +65,7 @@ class FlxMacro
 				kind: haxe.macro.Expr.FieldType.FVar(macro :Bool, macro $v{true}),
 				pos: Context.currentPos(),
 			});
-		
+			
 		fields.push(
 			{
 				name: "loadFromSheet",
