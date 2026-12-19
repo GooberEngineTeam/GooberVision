@@ -134,7 +134,7 @@ class ModMetaEditorState extends UIState
 			FlxG.sound.volumeUpKeys = [];
 		}
 		
-		if (FlxG.keys.justPressed.ESCAPE) FlxG.switchState(() -> new ModsState());
+		if (FlxG.keys.justPressed.ESCAPE) FlxG.switchState(() -> new ModsState(false));
 	}
 
 	function bindDialog()

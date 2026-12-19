@@ -432,24 +432,27 @@ class ChartEditorUI extends flixel.group.FlxSpriteContainer
 		}
 
 		songDialog.reloadJsonButton.onClick = function(event) {
-			charter.openSubState(new Prompt('This action will clear current progress.\n\nProceed?', 0, function() {
-				charter.reloadGridLayer();
-				try
+			ToolKitUtils.openPrompt('This action will clear current progress.\n\nProceed?', 'Chart Progress', 'yesno', (button) -> {
+				if (button.toString().contains('yes') || button.toString().contains('apply'))
 				{
-					final songName = Paths.sanitize(songDialog.songNameField.value);
+					charter.reloadGridLayer();
+					try
+					{
+						final songName = Paths.sanitize(songDialog.songNameField.value);
+						
+						ChartEditorState.song = Chart.fromPath(Paths.json('$songName/charts/${Difficulty.getDifficultyFilePath()}'));
+					}
+					catch (e)
+					{
+						Logger.log('error loading chart\nException: ${e.toString()}', ERROR, true);
+						return;
+					}
 					
-					ChartEditorState.song = Chart.fromPath(Paths.json('$songName/charts/${Difficulty.getDifficultyFilePath()}'));
+					FlxTransitionableState.skipNextTransIn = true;
+					FlxTransitionableState.skipNextTransOut = true;
+					FlxG.resetState();
 				}
-				catch (e)
-				{
-					Logger.log('error loading chart\nException: ${e.toString()}', ERROR, true);
-					return;
-				}
-				
-				FlxTransitionableState.skipNextTransIn = true;
-				FlxTransitionableState.skipNextTransOut = true;
-				FlxG.resetState();
-			}, null, charter.ignoreWarnings));
+			});
 		}
 
 		songDialog.loadJsonButton.onClick = function(event) {

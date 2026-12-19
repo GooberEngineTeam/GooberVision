@@ -2,30 +2,42 @@ package funkin.states.editors;
 
 import haxe.Json;
 
-import openfl.net.FileReference;
-import openfl.events.Event;
-import openfl.events.IOErrorEvent;
 import openfl.net.FileFilter;
 
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import flixel.addons.ui.FlxUI;
-import flixel.addons.ui.FlxUICheckBox;
-import flixel.addons.ui.FlxUIInputText;
-import flixel.addons.ui.FlxUINumericStepper;
-import flixel.addons.ui.FlxUITabMenu;
-import flixel.ui.FlxButton;
+
+import haxe.ui.backend.flixel.UIState;
+import haxe.ui.containers.dialogs.CollapsibleDialog;
+import haxe.ui.containers.menus.Menu;
+import haxe.ui.containers.menus.MenuBar;
 
 import funkin.objects.*;
 import funkin.objects.MenuCharacter.MenuCharacterFile;
 
-class MenuCharacterEditorState extends MusicBeatState
+using funkin.states.editors.ui.ToolKitUtils;
+
+@:build(haxe.ui.ComponentBuilder.build("assets/excluded/ui/weekCharacterEditor/typeBox.xml"))
+class TypeBox extends CollapsibleDialog {}
+
+@:build(haxe.ui.ComponentBuilder.build("assets/excluded/ui/weekCharacterEditor/mainBox.xml"))
+class MainBox extends CollapsibleDialog {}
+
+@:build(haxe.ui.ComponentBuilder.build("assets/excluded/ui/weekCharacterEditor/toolBar.xml"))
+class ToolBar extends MenuBar {}
+
+class MenuCharacterEditorState extends UIState
 {
 	var grpWeekCharacters:FlxTypedGroup<MenuCharacter>;
 	var characterFile:MenuCharacterFile = null;
 	var txtOffsets:FlxText;
 	var defaultCharacters:Array<String> = ['dad', 'bf', 'gf'];
+
+	var typeBox:TypeBox;
+	var mainBox:MainBox;
+
+	var isTextFieldFocused:Bool = false;
 	
 	override function create()
 	{
@@ -67,148 +79,91 @@ class MenuCharacterEditorState extends MusicBeatState
 		
 		addEditorBox();
 		FlxG.mouse.visible = true;
-		updateCharTypeBox();
+		updateCharacters();
 		
 		super.create();
 	}
-	
-	var UI_typebox:FlxUITabMenu;
-	var UI_mainbox:FlxUITabMenu;
-	var blockPressWhileTypingOn:Array<FlxUIInputText> = [];
-	
+
 	function addEditorBox()
 	{
-		var tabs = [
-			{name: 'Character Type', label: 'Character Type'},];
-		UI_typebox = new FlxUITabMenu(null, tabs, true);
-		UI_typebox.resize(120, 180);
-		UI_typebox.x = 100;
-		UI_typebox.y = FlxG.height - UI_typebox.height - 50;
-		UI_typebox.scrollFactor.set();
-		addTypeUI();
-		add(UI_typebox);
-		
-		var tabs = [
-			{name: 'Character', label: 'Character'},];
-		UI_mainbox = new FlxUITabMenu(null, tabs, true);
-		UI_mainbox.resize(240, 180);
-		UI_mainbox.x = FlxG.width - UI_mainbox.width - 100;
-		UI_mainbox.y = FlxG.height - UI_mainbox.height - 50;
-		UI_mainbox.scrollFactor.set();
-		addCharacterUI();
-		add(UI_mainbox);
-		
-		var loadButton:FlxButton = new FlxButton(0, 480, "Load Character", function() {
-			loadCharacter();
-		});
-		loadButton.screenCenter(X);
-		loadButton.x -= 60;
-		add(loadButton);
-		
-		var saveButton:FlxButton = new FlxButton(0, 480, "Save Character", function() {
-			saveCharacter();
-		});
-		saveButton.screenCenter(X);
-		saveButton.x += 60;
-		add(saveButton);
+		buildUI();
 	}
 	
-	var opponentCheckbox:FlxUICheckBox;
-	var boyfriendCheckbox:FlxUICheckBox;
-	var girlfriendCheckbox:FlxUICheckBox;
 	var curTypeSelected:Int = 0; // 0 = Dad, 1 = BF, 2 = GF
 	
-	function addTypeUI()
-	{
-		var tab_group = new FlxUI(null, UI_typebox);
-		tab_group.name = "Character Type";
+	function buildUI()
+	{		
+		var toolBar:ToolBar = new ToolBar();
+		toolBar.y = 680;
+		add(toolBar);
 		
-		opponentCheckbox = new FlxUICheckBox(10, 20, null, null, "Opponent", 100);
-		opponentCheckbox.callback = function() {
-			curTypeSelected = 0;
-			updateCharTypeBox();
-		};
+		typeBox = new TypeBox();
+		typeBox.showDialog(false);
+		typeBox.scrollFactor.set();
+		typeBox.x = 20;
+		typeBox.y = 470;
+		add(typeBox);
+
+		mainBox = new MainBox();
+		mainBox.showDialog(false);
+		mainBox.scrollFactor.set();
+		mainBox.x = 1000;
+		mainBox.y = 460;
+		add(mainBox);
+
+		ToolKitUtils.bindDialogToView(mainBox);
+		ToolKitUtils.bindDialogToView(typeBox);
+
+		// TOOL BAR
+
+		toolBar.loadButton.onClick = function(event) loadCharacter();
+		toolBar.saveButton.onClick = function(event) saveCharacter();
+
+		// TYPE BOX
 		
-		boyfriendCheckbox = new FlxUICheckBox(opponentCheckbox.x, opponentCheckbox.y + 40, null, null, "Boyfriend", 100);
-		boyfriendCheckbox.callback = function() {
-			curTypeSelected = 1;
-			updateCharTypeBox();
-		};
-		
-		girlfriendCheckbox = new FlxUICheckBox(boyfriendCheckbox.x, boyfriendCheckbox.y + 40, null, null, "Girlfriend", 100);
-		girlfriendCheckbox.callback = function() {
-			curTypeSelected = 2;
-			updateCharTypeBox();
-		};
-		
-		tab_group.add(opponentCheckbox);
-		tab_group.add(boyfriendCheckbox);
-		tab_group.add(girlfriendCheckbox);
-		UI_typebox.addGroup(tab_group);
-	}
-	
-	var imageInputText:FlxUIInputText;
-	var idleInputText:FlxUIInputText;
-	var confirmInputText:FlxUIInputText;
-	var confirmDescText:FlxText;
-	var scaleStepper:FlxUINumericStepper;
-	var flipXCheckbox:FlxUICheckBox;
-	
-	function addCharacterUI()
-	{
-		var tab_group = new FlxUI(null, UI_mainbox);
-		tab_group.name = "Character";
-		
-		imageInputText = new FlxUIInputText(10, 20, 80, characterFile.image, 8);
-		blockPressWhileTypingOn.push(imageInputText);
-		idleInputText = new FlxUIInputText(10, imageInputText.y + 35, 100, characterFile.idle_anim, 8);
-		blockPressWhileTypingOn.push(idleInputText);
-		confirmInputText = new FlxUIInputText(10, idleInputText.y + 35, 100, characterFile.confirm_anim, 8);
-		blockPressWhileTypingOn.push(confirmInputText);
-		
-		flipXCheckbox = new FlxUICheckBox(10, confirmInputText.y + 30, null, null, "Flip X", 100);
-		flipXCheckbox.callback = function() {
-			grpWeekCharacters.members[curTypeSelected].flipX = flipXCheckbox.checked;
-			characterFile.flipX = flipXCheckbox.checked;
-		};
-		
-		var reloadImageButton:FlxButton = new FlxButton(140, confirmInputText.y + 30, "Reload Char", function() {
+		curTypeSelected = typeBox.typeDropdown.selectedIndex = 0;
+
+		typeBox.typeDropdown.onChange = function(event) {
+			curTypeSelected = typeBox.typeDropdown.selectedIndex;
+			updateCharacters();
+
+			mainBox.confirmInputText.disabled = (curTypeSelected != 1);
+		}
+
+		// MAIN BOX
+
+		mainBox.imageInputText.value = characterFile.image;
+		mainBox.scaleStepper.value = characterFile.scale;
+		mainBox.idleInputText.value = characterFile.idle_anim;
+		mainBox.confirmInputText.value = characterFile.confirm_anim;
+		mainBox.confirmInputText.disabled = (curTypeSelected != 1);
+		mainBox.flipXCheckbox.selected = characterFile.flipX;
+
+		mainBox.imageInputText.onChange = function(event) {
+			characterFile.image = mainBox.imageInputText.value;
+		}
+
+		mainBox.scaleStepper.onChange = function(event) {
+			characterFile.scale = mainBox.scaleStepper.value;
 			reloadSelectedCharacter();
-		});
-		
-		scaleStepper = new FlxUINumericStepper(140, imageInputText.y, 0.05, 1, 0.1, 30, 2);
-		
-		confirmDescText = new FlxText(10, confirmInputText.y - 18, 0, 'Start Press animation on the .XML:');
-		tab_group.add(new FlxText(10, imageInputText.y - 18, 0, 'Image file name:'));
-		tab_group.add(new FlxText(10, idleInputText.y - 18, 0, 'Idle animation on the .XML:'));
-		tab_group.add(new FlxText(scaleStepper.x, scaleStepper.y - 18, 0, 'Scale:'));
-		tab_group.add(flipXCheckbox);
-		tab_group.add(reloadImageButton);
-		tab_group.add(confirmDescText);
-		tab_group.add(imageInputText);
-		tab_group.add(idleInputText);
-		tab_group.add(confirmInputText);
-		tab_group.add(scaleStepper);
-		UI_mainbox.addGroup(tab_group);
-	}
-	
-	function updateCharTypeBox()
-	{
-		opponentCheckbox.checked = false;
-		boyfriendCheckbox.checked = false;
-		girlfriendCheckbox.checked = false;
-		
-		switch (curTypeSelected)
-		{
-			case 0:
-				opponentCheckbox.checked = true;
-			case 1:
-				boyfriendCheckbox.checked = true;
-			case 2:
-				girlfriendCheckbox.checked = true;
+		}
+
+		mainBox.idleInputText.onChange = function(event) {
+			characterFile.idle_anim = mainBox.idleInputText.value;
+		}
+
+		mainBox.confirmInputText.onChange = function(event) {
+			characterFile.confirm_anim = mainBox.confirmInputText.value;
+		}
+
+		mainBox.flipXCheckbox.onChange = function(event) {
+			grpWeekCharacters.members[curTypeSelected].flipX = mainBox.flipXCheckbox.selected;
+			characterFile.flipX = mainBox.flipXCheckbox.selected;
 		}
 		
-		updateCharacters();
+		mainBox.reloadImageButton.onClick = function(event) {
+			reloadSelectedCharacter();
+		}
 	}
 	
 	function updateCharacters()
@@ -233,63 +188,22 @@ class MenuCharacterEditorState extends MusicBeatState
 		if (curTypeSelected == 1) char.animation.addByPrefix('confirm', characterFile.confirm_anim, 24, false);
 		char.flipX = (characterFile.flipX == true);
 		
-		char.scale.set(characterFile.scale, characterFile.scale);
-		char.updateHitbox();
+		char.setScale(characterFile.scale, characterFile.scale, true);
 		char.animation.play('idle');
 		
-		confirmDescText.visible = (curTypeSelected == 1);
-		confirmInputText.visible = (curTypeSelected == 1);
 		updateOffset();
 		
 		// Updating Discord Rich Presence
 		DiscordClient.changePresence("Menu Character Editor", "Editting: " + characterFile.image);
 	}
 	
-	override function getEvent(id:String, sender:Dynamic, data:Dynamic, ?params:Array<Dynamic>)
-	{
-		if (id == FlxUIInputText.CHANGE_EVENT && (sender is FlxUIInputText))
-		{
-			if (sender == imageInputText)
-			{
-				characterFile.image = imageInputText.text;
-			}
-			else if (sender == idleInputText)
-			{
-				characterFile.idle_anim = idleInputText.text;
-			}
-			else if (sender == confirmInputText)
-			{
-				characterFile.confirm_anim = confirmInputText.text;
-			}
-		}
-		else if (id == FlxUINumericStepper.CHANGE_EVENT && (sender is FlxUINumericStepper))
-		{
-			if (sender == scaleStepper)
-			{
-				characterFile.scale = scaleStepper.value;
-				reloadSelectedCharacter();
-			}
-		}
-	}
-	
 	override function update(elapsed:Float)
 	{
-		var blockInput:Bool = false;
-		for (inputText in blockPressWhileTypingOn)
-		{
-			if (inputText.hasFocus)
-			{
-				FlxG.sound.muteKeys = [];
-				FlxG.sound.volumeDownKeys = [];
-				FlxG.sound.volumeUpKeys = [];
-				blockInput = true;
-				
-				if (FlxG.keys.justPressed.ENTER) inputText.hasFocus = false;
-				break;
-			}
-		}
-		
-		if (!blockInput)
+		ToolKitUtils.update();
+
+		isTextFieldFocused = (ToolKitUtils.currentFocus != null);
+
+		if (!isTextFieldFocused)
 		{
 			FlxG.sound.muteKeys = ClientPrefs.muteKeys;
 			FlxG.sound.volumeDownKeys = ClientPrefs.volumeDownKeys;
@@ -329,6 +243,12 @@ class MenuCharacterEditorState extends MusicBeatState
 				grpWeekCharacters.members[curTypeSelected].animation.play('confirm', true);
 			}
 		}
+		else
+		{
+			FlxG.sound.muteKeys = [];
+			FlxG.sound.volumeDownKeys = [];
+			FlxG.sound.volumeUpKeys = [];
+		}
 		
 		var char:MenuCharacter = grpWeekCharacters.members[1];
 		if (char.animation.curAnim != null && char.animation.curAnim.name == 'confirm' && char.animation.curAnim.finished)
@@ -346,126 +266,74 @@ class MenuCharacterEditorState extends MusicBeatState
 		txtOffsets.text = '' + characterFile.position;
 	}
 	
-	var _file:FileReference = null;
-	
 	function loadCharacter()
 	{
-		var jsonFilter:FileFilter = new FileFilter('JSON', 'json');
-		_file = new FileReference();
-		_file.addEventListener(Event.SELECT, onLoadComplete);
-		_file.addEventListener(Event.CANCEL, onLoadCancel);
-		_file.addEventListener(IOErrorEvent.IO_ERROR, onLoadError);
-		_file.browse([jsonFilter]);
-	}
-	
-	function onLoadComplete(_):Void
-	{
-		_file.removeEventListener(Event.SELECT, onLoadComplete);
-		_file.removeEventListener(Event.CANCEL, onLoadCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onLoadError);
-		
-		#if sys
-		var fullPath:String = null;
-		@:privateAccess
-		if (_file.__path != null) fullPath = _file.__path;
-		
-		if (fullPath != null)
+		function onSelect(path:String)
 		{
-			var rawJson:String = File.getContent(fullPath);
-			if (rawJson != null)
+			try
 			{
-				var loadedChar:MenuCharacterFile = cast Json.parse(rawJson);
+				var loadedChar:MenuCharacterFile = cast FunkinAssets.parseJson(FunkinAssets.getContent(path));
 				if (loadedChar.idle_anim != null && loadedChar.confirm_anim != null) // Make sure it's really a character
 				{
-					var cutName:String = _file.name.substr(0, _file.name.length - 5);
-					Logger.log("Successfully loaded file: " + cutName, NOTICE);
+					final cutName = path.withoutDirectory().withoutExtension();
+					
+					ToolKitUtils.makeNotification('Character File Loading', "Successfully loaded file: " + cutName, Success);
+					FlxG.sound.play(Paths.sound('ui/success'));
+
 					characterFile = loadedChar;
 					reloadSelectedCharacter();
-					imageInputText.text = characterFile.image;
-					idleInputText.text = characterFile.image;
-					confirmInputText.text = characterFile.image;
-					scaleStepper.value = characterFile.scale;
+					mainBox.imageInputText.value = characterFile.image;
+					mainBox.idleInputText.value = characterFile.idle_anim;
+					mainBox.confirmInputText.value = characterFile.confirm_anim;
+					mainBox.scaleStepper.value = characterFile.scale;
 					updateOffset();
-					_file = null;
 					return;
 				}
 			}
+			catch(e)
+			{
+				Logger.log('error loading events\nException: ${e.toString()}', ERROR, true);
+				return;
+			}
 		}
-		_file = null;
-		#else
-		Logger.log("File couldn't be loaded! You aren't on Desktop, are you?", ERROR);
-		#end
-	}
-	
-	/**
-	 * Called when the save file dialog is cancelled.
-	 */
-	function onLoadCancel(_):Void
-	{
-		_file.removeEventListener(Event.SELECT, onLoadComplete);
-		_file.removeEventListener(Event.CANCEL, onLoadCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onLoadError);
-		_file = null;
-		Logger.log("Cancelled file loading.");
-	}
-	
-	/**
-	 * Called if there is an error while saving the gameplay recording.
-	 */
-	function onLoadError(_):Void
-	{
-		_file.removeEventListener(Event.SELECT, onLoadComplete);
-		_file.removeEventListener(Event.CANCEL, onLoadCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onLoadError);
-		_file = null;
-		Logger.log("Problem loading file", ERROR);
+		
+		function onCancel()
+		{
+			ToolKitUtils.makeNotification('Character File loading', 'Cancelled file loading.', Info);
+			FlxG.sound.play(Paths.sound('ui/warn'));
+		}
+		
+		FileUtil.browseForFile({typeFilter: [new FileFilter('json', 'json')]}, onSelect, onCancel);
 	}
 	
 	function saveCharacter()
 	{
-		var data:String = Json.stringify(characterFile, "\t");
-		if (data.length > 0)
+		inline function valToStringArray(v:Dynamic, trimToo:Bool = false)
 		{
-			var splittedImage:Array<String> = imageInputText.text.trim().split('_');
-			var characterName:String = splittedImage[splittedImage.length - 1].toLowerCase().replace(' ', '');
+			var str:String = cast v;
+			if (str.trim().length < 1) return [];
 			
-			_file = new FileReference();
-			_file.addEventListener(Event.COMPLETE, onSaveComplete);
-			_file.addEventListener(Event.CANCEL, onSaveCancel);
-			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, characterName + ".json");
+			return [for (value in str.split(',')) trimToo ? value.trim() : value];
 		}
-	}
-	
-	function onSaveComplete(_):Void
-	{
-		_file.removeEventListener(Event.COMPLETE, onSaveComplete);
-		_file.removeEventListener(Event.CANCEL, onSaveCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-		_file = null;
-		FlxG.log.notice("Successfully saved file.");
-	}
-	
-	/**
-	 * Called when the save file dialog is cancelled.
-	 */
-	function onSaveCancel(_):Void
-	{
-		_file.removeEventListener(Event.COMPLETE, onSaveComplete);
-		_file.removeEventListener(Event.CANCEL, onSaveCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-		_file = null;
-	}
-	
-	/**
-	 * Called if there is an error while saving the gameplay recording.
-	 */
-	function onSaveError(_):Void
-	{
-		_file.removeEventListener(Event.COMPLETE, onSaveComplete);
-		_file.removeEventListener(Event.CANCEL, onSaveCancel);
-		_file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-		_file = null;
-		FlxG.log.error("Problem saving file");
+
+		function onSaveComplete(path:String)
+		{
+			ToolKitUtils.makeNotification('Character File Saving', 'Successfully saved file.', Success);
+			FlxG.sound.play(Paths.sound('ui/success'));
+		}
+
+		function onSaveCancel()
+		{
+			ToolKitUtils.makeNotification('Character File saving', 'Cancelled file saving.', Info);
+			FlxG.sound.play(Paths.sound('ui/warn'));
+		}
+		
+		var data:String = Json.stringify(characterFile, "\t");
+		if ((data != null) && (data.length > 0))
+		{
+			var splittedImage:Array<String> = valToStringArray(mainBox.imageInputText.value, true);
+			var characterName:String = splittedImage[splittedImage.length - 1].toLowerCase().replace(' ', '');
+			FileUtil.saveFile(data.trim(), characterName + '.json', onSaveComplete, onSaveCancel);
+		}
 	}
 }

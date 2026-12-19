@@ -1,0 +1,22 @@
+<collapsible-dialog title="Freeplay" width="310" height="300" closable="false" draggable="false">
+    <tabview id="weekTabs" width="100%" height="100%" styleName="full-width-buttons">
+        <grid columns="3">
+            <vbox>
+                <label text="Selected background Color" width="100%" verticalAlign="center"/>
+                <color-picker-popup id="bgColourPicker" verticalAlign="center"/>
+                
+                <hbox verticalAlign="center">
+                    <button allowFocus="false" id="copyColor" text="Copy Color" verticalAlign="center"/>
+                    <button allowFocus="false" id="pasteColor" text="Paste Color" verticalAlign="center"/>
+                </hbox>
+
+                <button allowFocus="false" id="getIconColourButton" text="Get Icon Colour"/>
+                
+                <label text="Selected icon:" verticalAlign="left" />
+                <textfield width="100" id="iconInputText"/>
+                
+                <checkbox text="Hide Week from Freeplay?" id="hideFreeplayCheckbox" verticalAlign="center"/>
+            </vbox>
+        </grid>
+    </tabview>
+</collapsible-dialog>

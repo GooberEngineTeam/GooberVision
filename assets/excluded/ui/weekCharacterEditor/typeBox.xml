@@ -1,0 +1,13 @@
+<collapsible-dialog title="Character Type" width="150" height="180" closable="false" draggable="false">
+    <grid columns="2">
+        <vbox>
+            <dropdown width="100" searchable="false" id="typeDropdown" tooltip="Choose what kind of character it is, WONT CHANGE WHEN LOADING A DIFFERENT CHARACTER">
+                <data>
+                    <item text="Opponent"/>
+                    <item text="Boyfriend"/>
+                    <item text="Girlfriend"/>
+                </data>
+            </dropdown>
+        </vbox>
+    </grid>
+</collapsible-dialog>

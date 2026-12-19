@@ -1,0 +1,7 @@
+<menubar id="_menuBar" width="100%" height="40" horizontalAlign='center'>
+    <spacer width="50%"/>
+    
+    <button allowFocus="false" id="loadWeekButton" text="Load Week" verticalAlign="center"/>
+    <button allowFocus="false" id="storyModeButton" text="Story Mode" verticalAlign="center"/>
+    <button allowFocus="false" id="saveWeekButton" text="Save Week" verticalAlign="center"/>
+</menubar>

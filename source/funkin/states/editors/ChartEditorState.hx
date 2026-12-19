@@ -26,7 +26,6 @@ import flixel.tweens.FlxTween;
 import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
 import flixel.util.FlxSort;
-import flixel.util.FlxGradient;
 import flixel.group.FlxGroup;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxAxes;
@@ -322,7 +321,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	public var mouseQuant:Bool = false;
 	
 	var bg:FlxSprite;
-	var gradient:FlxBackdrop;
 	
 	var littleBF:OurLittleFriend;
 	var littleDad:OurLittleFriend;
@@ -374,11 +372,9 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		mouseQuant = (FlxG.save.data.mouseScrollingQuant ?? false);
 		ignoreWarnings = (FlxG.save.data.ignoreWarnings ?? false);
 		
-		gradient = new FlxBackdrop(null, Y);
-		add(gradient);
-		
 		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.scrollFactor.set();
+		bg.color = 0xff222222;
 		add(bg);
 		
 		gridLayer = new FlxTypedGroup<FlxSprite>();
@@ -422,7 +418,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		
 		currentSongName = Paths.sanitize(song.song);
 		loadSong();
-		reloadGradient();
 		reloadGridLayer();
 		Conductor.bpm = song.bpm;
 		Conductor.mapBPMChanges(song);
@@ -535,32 +530,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 	{
 		littleBF?.sing(4);
 		littleDad?.sing(4);
-	}
-	
-	inline function reloadGradient():Void
-	{
-		if (!ClientPrefs.lowQuality)
-		{
-			gradient.revive();
-			gradient.loadGraphic(FlxGradient.createGradientBitmapData(1, FlxG.height * 4, [
-				FlxColor.fromRGB(83, 21, 78),
-				FlxColor.fromRGB(21, 62, 83),
-				FlxColor.fromRGB(83, 21, 78),
-			]));
-			gradient.screenCenter(X);
-			gradient.scrollFactor.set();
-			
-			bg.setColorTransform(-.25, -.25, -.25, 1, 60, 60, 60);
-			bg.blend = SUBTRACT;
-		}
-		else
-		{
-			gradient.kill();
-			
-			bg.setColorTransform();
-			bg.color = 0xff222222;
-			bg.blend = NORMAL;
-		}
 	}
 	
 	var bfHitsound:Bool = false;
@@ -966,12 +935,6 @@ class ChartEditorState extends haxe.ui.backend.flixel.UIState
 		camPos?.setPosition(strumLine.x + CAM_OFFSET, strumLine.y);
 		
 		bg.scale.x = bg.scale.y = (1 / FlxG.camera.zoom);
-		
-		if (gradient.alive)
-		{
-			gradient.scale.x = FlxG.camera.viewWidth;
-			gradient.y = FlxMath.lerp(gradient.y, gradient.y - 10, 1 - Math.exp(-elapsed * 3));
-		}
 		
 		strumLineUpdateY();
 		for (strum in strumLineNotes)

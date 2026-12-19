@@ -1,0 +1,49 @@
+<collapsible-dialog title="Week Editor" width="260" height="375" closable="false" draggable="false">
+    <tabview id="weekTabs" width="100%" height="100%" styleName="full-width-buttons">
+        <box text="Week">
+            <grid columns="2">
+                <vbox>
+                    <label text="Songs:" verticalAlign="left" />
+                    <textfield width="200" id="songsInputText"/>
+
+                    <label text="Characters:" verticalAlign="center" />
+                    <hbox verticalAlign="bottom">
+                        <textfield width="70" id="opponentInputText"/>
+                        <textfield width="70" id="boyfriendInputText"/>
+                        <textfield width="70" id="girlfriendInputText"/>
+                    </hbox>
+
+                    <label text="Background Asset:" verticalAlign="left" />
+                    <textfield width="120" id="backgroundInputText"/>
+
+                    <label text="Display Name:" verticalAlign="left" />
+                    <textfield width="200" id="displayNameInputText"/>
+
+                    <label text="Week Name (for Reset Score Menu):" verticalAlign="left" />
+                    <textfield width="150" id="weekNameInputText"/>
+
+                    <label text="Week File:" verticalAlign="left" />
+                    <textfield width="100" id="weekFileInputText"/>
+
+                    <checkbox text="Hide Week from Story Mode?" id="hideCheckbox" verticalAlign="center"/>
+                </vbox>
+            </grid>
+        </box>
+
+        <box text="Other">
+            <grid columns="2">
+                <vbox>
+                    <checkbox text="Week starts Locked?" id="lockedCheckbox" verticalAlign="center"/>
+
+                    <checkbox text="Hidden until Unlocked?" id="hiddenUntilUnlockCheckbox" verticalAlign="center" disabled="${!lockedCheckbox.selected}"/>
+
+                    <label text="Week you have to finish for Unlocking:" verticalAlign="left"/>
+                    <textfield width="100" id="weekBeforeInputText"/>
+
+                    <label text="Difficulties:" verticalAlign="left" />
+                    <textfield width="200" id="difficultiesInputText"/>
+                </vbox>
+            </grid>
+        </box>
+    </tabview>
+</collapsible-dialog>
