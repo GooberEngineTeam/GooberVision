@@ -23,7 +23,6 @@ class MasterEditorMenu extends MusicBeatState
 		'Mods Manager',
 		'Week Editor',
 		'Menu Character Editor',
-		'New Chart Editor (Unfinished)',
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
@@ -107,7 +106,7 @@ class MasterEditorMenu extends MusicBeatState
 			switch (options[curSelected])
 			{
 				case 'Chart Editor': // felt it would be cool maybe
-					FlxG.switchState(() -> new OLDChartEditorState());
+					FlxG.switchState(() -> new ChartEditorState());
 				case 'Character Editor':
 					FlxG.switchState(() -> new CharacterEditorState(Character.DEFAULT_CHARACTER, false));
 				// case 'Note Skin Editor':
@@ -125,8 +124,6 @@ class MasterEditorMenu extends MusicBeatState
 					FlxG.switchState(() -> new WeekEditorState());
 				case 'Menu Character Editor':
 					FlxG.switchState(() -> new MenuCharacterEditorState());
-				case "New Chart Editor (Unfinished)":
-					FlxG.switchState(() -> new ChartEditorState());
 			}
 			if (muteMusic)
 			{

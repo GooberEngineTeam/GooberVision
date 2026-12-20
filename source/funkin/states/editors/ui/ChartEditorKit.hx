@@ -7,7 +7,6 @@ import haxe.ui.containers.dialogs.CollapsibleDialog;
 import funkin.data.CharacterData;
 import funkin.data.Chart;
 
-import funkin.states.substates.Prompt;
 import funkin.backend.Difficulty;
 import flixel.addons.transition.FlxTransitionableState;
 

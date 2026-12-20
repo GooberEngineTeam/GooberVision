@@ -13,10 +13,6 @@
                 "branch": "187f93b34f93c6a405d634a42913c745e443463a"
             },
             {
-                "name": "flixel-ui",
-                "version": "2.6.4"
-            },
-            {
                 "name": "flixel-animate",
                 "link": "https://github.com/MaybeMaru/flixel-animate",
                 "branch": "c63a38782272ce7e8abb9bef28d6bb9decd9afd8"

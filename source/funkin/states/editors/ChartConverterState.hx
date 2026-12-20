@@ -67,7 +67,7 @@ class ChartConverterState extends MusicBeatState
 		add(description);
 		description.y = FlxG.height - description.height - 20;
 		
-		for (k => i in ['From VSlice', 'From CNE', 'From Psych 1.0'])
+		for (k => i in ['From V-Slice', 'From CNE', 'From Psych 1.0'])
 		{
 			final txt = new Alphabet(0, 0, i, true);
 			txt.isMenuItem = true;
@@ -124,7 +124,7 @@ class ChartConverterState extends MusicBeatState
 		}
 		final desc = switch (curSelection)
 		{
-			default: 'Converts a VSlice/Base Game chart and meta to a functional chart for NMV.\nPlease note that when using this provide both the chart.json and meta.json';
+			default: 'Converts a V-Slice/Base Game chart and meta to a functional chart for NMV.\nPlease note that when using this provide both the chart.json and meta.json';
 			case 1: 'Converts a Codename engine chart to a functional chart for NMV.\nPlease note that when using this provide both the chart.json and meta.json';
 			case 2: 'Converts a Psych 1.0 chart to a functional chart for NMV.';
 		}

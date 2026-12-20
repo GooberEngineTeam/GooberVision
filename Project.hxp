@@ -322,7 +322,6 @@ class Project extends HXProject
 		addHaxelib('openfl');
 		addHaxelib('flixel');
 		addHaxelib('flixel-addons');
-		addHaxelib('flixel-ui', '2.6.4');
 		addHaxelib('flixel-animate');
 
 		addHaxelib('hscript-iris', "git");

@@ -6,7 +6,7 @@ import flixel.FlxG;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.util.FlxDestroyUtil;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.addons.ui.FlxUIState;
+import flixel.FlxState;
 import flixel.addons.transition.FlxTransitionSprite.TransitionStatus;
 
 import funkin.backend.BaseTransitionState;
@@ -15,7 +15,7 @@ import funkin.data.*;
 import funkin.scripting.*;
 import funkin.input.Controls;
 
-class MusicBeatState extends FlxUIState
+class MusicBeatState extends FlxState
 {
 	/**
 	 * The considered Engine default transition. Any `FunkinTransitionState` defined as `ENGINE_DEFAULT` falls back to this.

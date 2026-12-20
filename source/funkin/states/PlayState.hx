@@ -2151,7 +2151,7 @@ class PlayState extends MusicBeatState
 		CoolUtil.cancelMusicFadeTween();
 		
 		ChartEditorState.song = SONG;
-		FlxG.switchState(FlxG.keys.pressed.SHIFT ? new ChartEditorState() : new OLDChartEditorState());
+		FlxG.switchState(new ChartEditorState());
 		chartingMode = true;
 		
 		if (automatedDiscord) DiscordClient.changePresence('Chart Editor');
