@@ -209,7 +209,7 @@ class ModsState extends MusicBeatState
 		handleListTxt();
 	}
 	
-	function toggleMod()
+	function toggleMod(playSound:Bool = true)
 	{
 		var mod = modList[curDir];
 		
@@ -231,7 +231,7 @@ class ModsState extends MusicBeatState
 			fileStr += values.folder + '|' + (values.enabled ? '1' : '0');
 		}
 		
-		FlxG.sound.play(Paths.sound("cancelMenu"));
+		if (playSound) FlxG.sound.play(Paths.sound("cancelMenu"));
 		File.saveContent('modsList.txt', fileStr);
 		handleListTxt();
 	}
@@ -248,11 +248,10 @@ class ModsState extends MusicBeatState
 		topMod = mod.folder;
 		topModIndex = curDir;
 		
-		if (!modList[curDir].enabled) toggleMod();
+		if (!modList[curDir].enabled) toggleMod(false);
 		
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 		handleListTxt();
-		// Logger.log('${modList[curDir]} is now prioritized');
 	}
 	
 	function isModEnabled(mod:String = '')

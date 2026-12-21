@@ -49,6 +49,8 @@ class PlayState extends MusicBeatState
 	public static var meta:Null<SongMetaData> = null; // bad?
 	
 	public static var SONG:Null<Song> = null;
+
+	public static var vSliceEvents:Null<VSliceEventParser> = null;
 	
 	public static var storyMeta:StoryMeta = new StoryMeta();
 	
@@ -260,11 +262,9 @@ class PlayState extends MusicBeatState
 	 * Target the game camera follows
 	 */
 	var camFollow:FlxObject;
+	var camFollowTween:FlxTween;
 	
 	var camFollowOffset:FlxPoint;
-	
-	var camFollowPoint:FlxPoint;
-	var camFollowTween:FlxTween;
 	
 	private var camZoomTween:FlxTween;
 	private var uiZoomTween:FlxTween;
@@ -640,6 +640,8 @@ class PlayState extends MusicBeatState
 		persistentDraw = true;
 		
 		SONG ??= Chart.fromPath(Paths.json('test/charts/normal'));
+
+		vSliceEvents = new VSliceEventParser(instance, SONG);
 		
 		Conductor.mapBPMChanges(SONG);
 		Conductor.bpm = SONG.bpm;
@@ -755,20 +757,10 @@ class PlayState extends MusicBeatState
 		
 		modManager = new ModManager(this);
 		
-		camFollow = new FlxObject();
+		camFollow = new FlxObject(camPos.x, camPos.y, 1, 1);
 		add(camFollow);
 		
-		if (useLegacyCamera)
-		{
-			camFollow.x = camPos.x;
-			camFollow.y = camPos.y;
-			camFollow.width = camFollow.height = 1;
-		}
-		else
-		{
-			camFollowOffset = new FlxPoint();
-			camFollowPoint = new FlxPoint(camPos.x, camPos.y);
-		}
+		camFollowOffset = new FlxPoint();
 
 		camPos.put();
 		
@@ -778,11 +770,11 @@ class PlayState extends MusicBeatState
 			prevCamFollow = null;
 		}
 		
-		FlxG.camera.follow(camFollow, LOCKON, useLegacyCamera ? 0 : 1);
+		FlxG.camera.follow(camFollow, LOCKON, 0);
 		FlxG.camera.zoom = defaultCamZoom;
 		FlxG.camera.snapToTarget();
 		
-		FlxG.camera.focusOn(useLegacyCamera ? camFollow.getPosition() : camFollowPoint);
+		FlxG.camera.focusOn(camFollow.getPosition());
 		
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 		
@@ -1787,10 +1779,9 @@ class PlayState extends MusicBeatState
 	{
 		if (generatedMusic && !endingSong && !isCameraOnForcedPos) moveCameraSection();
 		
-		if (updateCamOffsets && !useLegacyCamera) updateCameraOffsets(camCurTarget);
+		if (updateCamOffsets) updateCameraOffsets(camCurTarget);
 		
-		if (useLegacyCamera && (cameraLerping && !inCutscene)) FlxG.camera.followLerp = (.04 * cameraSpeed);
-		else camFollow.setPosition(camFollowPoint.x + camFollowOffset.x, camFollowPoint.y + camFollowOffset.y);
+		if (cameraLerping && !inCutscene) FlxG.camera.followLerp = (.04 * cameraSpeed);
 		
 		final arg = [elapsed];
 		scripts.call('onUpdate', arg);
@@ -2038,6 +2029,8 @@ class PlayState extends MusicBeatState
 			screenDim.updateHitbox();
 			screenDim.screenCenter();
 		}
+
+		vSliceEvents.update(elapsed);
 		
 		scripts.call('onUpdatePost', arg);
 	}
@@ -2131,7 +2124,7 @@ class PlayState extends MusicBeatState
 	
 	function openPauseMenu():Void
 	{
-		if (useLegacyCamera) FlxG.camera.followLerp = 0;
+		FlxG.camera.followLerp = 0;
 		persistentUpdate = false;
 		persistentDraw = true;
 		paused = true;
@@ -2144,7 +2137,7 @@ class PlayState extends MusicBeatState
 	
 	function openChartEditor():Void
 	{
-		if (useLegacyCamera) FlxG.camera.followLerp = 0;
+		FlxG.camera.followLerp = 0;
 		
 		persistentUpdate = false;
 		paused = true;
@@ -2159,7 +2152,7 @@ class PlayState extends MusicBeatState
 	
 	function openCharacterEditor():Void
 	{
-		if (useLegacyCamera) FlxG.camera.followLerp = 0;
+		FlxG.camera.followLerp = 0;
 		
 		persistentUpdate = false;
 		paused = true;
@@ -2172,7 +2165,7 @@ class PlayState extends MusicBeatState
 
 	function openStageEditor():Void
 	{
-		if (useLegacyCamera) FlxG.camera.followLerp = 0;
+		FlxG.camera.followLerp = 0;
 		
 		persistentUpdate = false;
 		paused = true;
@@ -2212,6 +2205,8 @@ class PlayState extends MusicBeatState
 				
 				FlxTimer.globalManager.clear();
 				FlxTween.globalManager.clear();
+
+				vSliceEvents.removeEvents();
 				
 				openSubState(new GameOverSubstate(char));
 				
@@ -2527,8 +2522,7 @@ class PlayState extends MusicBeatState
 				}
 				
 			case 'Set Cam Zoom':
-				camChangeZoom(Std.parseFloat(value1), 2.5, 'classic');
-				
+				camChangeZoom(Std.parseFloat(value1), 2.5, 'classic');	
 			case 'Set Cam Pos':
 				var split:Array<String> = value1.split(',');
 				var xPos:Float = Std.parseFloat(split[0].trim());
@@ -2563,7 +2557,6 @@ class PlayState extends MusicBeatState
 			case 'Change HUD':
 				initHUD(value1 ?? "psych", true);
 				
-			// New Stuff
 			case 'Focus Camera':
 				var eventDataV1:Array<String> = value1.split(',');
 				var eventDataV2:Array<String> = value2.split(',');
@@ -2656,6 +2649,8 @@ class PlayState extends MusicBeatState
 		scripts.call('onFocusCamera', [target, updateCamOffsets]);
 
 		isCameraOnForcedPos = false;
+
+		resetCameraScroll(true, false);
 		
 		if (!Math.isNaN(X) || !Math.isNaN(Y))
 		{
@@ -2666,37 +2661,29 @@ class PlayState extends MusicBeatState
 					
 					if (!Math.isNaN(X)) X = 0;
 					if (!Math.isNaN(Y)) Y = 0;
-
-					if (camFollowTween != null) camFollowTween.cancel();
 					
-					if (useLegacyCamera) camFollow.setPosition(positionData.x, positionData.y);
-					else
-					{
-						camFollowTween = FlxTween.tween(camFollowPoint, {x: positionData.x, y: positionData.y}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut,
-							onComplete: function(twn:FlxTween) {
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
+					camFollow.setPosition(positionData.x, positionData.y);
+					if (onComplete != null) onComplete();
 				case 'instant':
 					snapCamToPos(positionData.x, positionData.y, lockPos);
 					if (onComplete != null) onComplete();
 				default:
-					if (useLegacyCamera) Logger.log("Tweening Camera Positions is not supported when using legacy camera system!", WARN, true);
-					else
-					{
-						isCameraOnForcedPos = lockPos;
-						if (!Math.isNaN(X)) X = 0;
-						if (!Math.isNaN(Y)) Y = 0;
-						
-						if (camFollowTween != null) camFollowTween.cancel();
-						
-						camFollowTween = FlxTween.tween(camFollowPoint, {x: positionData.x, y: positionData.y}, Time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: function(twn:FlxTween) {
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
+					isCameraOnForcedPos = lockPos;
+					if (!Math.isNaN(X)) X = 0;
+					if (!Math.isNaN(Y)) Y = 0;
+
+					camFollow.setPosition(positionData.x, positionData.y);
+
+					@:nullSafety(Off)
+     				FlxG.camera.target = null;
+					
+					var followPos:FlxPoint = camFollow.getPosition() - FlxPoint.weak(FlxG.camera.width * 0.5, FlxG.camera.height * 0.5);
+					camFollowTween = FlxTween.tween(FlxG.camera.scroll, {x: followPos.x, y: followPos.y}, Time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
+						onComplete: function(twn:FlxTween) {
+							resetCameraScroll(false, false);
+							if (onComplete != null) onComplete();
+						}
+					});
 			}
 		}
 		
@@ -2711,7 +2698,7 @@ class PlayState extends MusicBeatState
 		{
 			focusCamera("gf", 0, 0, 4, "CLASSIC", false);
 
-			if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(gf);
+			// if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(gf);
 			
 			scripts.call('onMoveCamera', ['gf']);
 			scripts.set('whosTurn', 'gf');
@@ -2725,7 +2712,7 @@ class PlayState extends MusicBeatState
 		
 		focusCamera(isDad ? "dad" : "boyfriend", 0, 0, 4, "CLASSIC", false);
 
-		if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(camCurTarget);
+		// if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(camCurTarget);
 		
 		scripts.set('whosTurn', isDad ? 'dad' : 'boyfriend');
 		scripts.call('onMoveCamera', [isDad ? 'dad' : 'boyfriend']);
@@ -2771,16 +2758,8 @@ class PlayState extends MusicBeatState
 
 		final displacement = (char.getSingDisplacement() * ClientPrefs.noteCamIntensity);
 		
-		if (useLegacyCamera)
-		{
-			camFollow.x += displacement.x;
-			camFollow.y += displacement.y;
-		}
-		else
-		{
-			camFollowOffset.x = FlxMath.lerp(camFollowOffset.x, displacement.x, (.04 * cameraSpeed));
-			camFollowOffset.y = FlxMath.lerp(camFollowOffset.y, displacement.y, (.04 * cameraSpeed));
-		}
+		camFollowOffset.x = displacement.x;
+		camFollowOffset.y = displacement.y;
 			
 		displacement.putWeak();
 	}
@@ -2791,36 +2770,37 @@ class PlayState extends MusicBeatState
 	 */
 	function snapCamToPos(x:Float = 0, y:Float = 0, lockPosition:Bool = false):Void
 	{
-		if (useLegacyCamera)
-		{
-			camFollow.setPosition(x, y);
-			FlxG.camera.snapToTarget();
-		}
-		else
-		{
-			if (camFollowTween != null) camFollowTween.cancel();
-			camFollowPoint.set(x, y);
-		}
+		if (camFollowTween != null) camFollowTween.cancel();
+		camFollow.setPosition(x, y);
+		resetCameraScroll(false, true);
 		if (lockPosition) isCameraOnForcedPos = true;
+	}
+
+	public function resetCameraScroll(cancelTweens:Bool = true, snap:Bool = true):Void
+	{
+		// Cancel camera tweens if any are active.
+		if (cancelTweens && camFollowTween != null) camFollowTween.cancel();
+
+		FlxG.camera.follow(camFollow, LOCKON, (.04 * cameraSpeed));
+		FlxG.camera.targetOffset.set();
+
+		// Snap the camera to the follow point immediately.
+		if (snap) FlxG.camera.focusOn(camFollow.getPosition());
 	}
 	
 	public function camChangeZoom(zoom:Float, time:Float, ?ease:String = 'classic', ?onComplete:Void->Void):Void
 	{
 		if (camZoomTween != null) camZoomTween.cancel();
 
+		if (time == 0) ease = 'instant';
+
 		switch(ease.toLowerCase())
 		{
 			case 'classic':
-				if (useLegacyCamera)
-				{
-					defaultCamZoom = zoom;
-					if (onComplete != null) onComplete();
-				}
-				else
-				{
-					camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
-					if (onComplete != null) onComplete();
-				}
+				if (useLegacyCamera) defaultCamZoom = zoom;
+				else camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
+
+				if (onComplete != null) onComplete();
 			case 'instant':
 				if (useLegacyCamera) FlxG.camera.zoom = defaultCamZoom = zoom;
 				else defaultCamZoom = zoom;
@@ -2829,36 +2809,20 @@ class PlayState extends MusicBeatState
 			default:
 				if (useLegacyCamera)
 				{
-					if (time > 0)
-					{
-						camZoomTween = FlxTween.tween(FlxG.camera, {zoom: zoom}, time, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: function(twn:FlxTween) {
-								defaultCamZoom = zoom;
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
-					else
-					{
-						FlxG.camera.zoom = defaultCamZoom = zoom;
-						if (onComplete != null) onComplete();
-					}
+					camZoomTween = FlxTween.tween(FlxG.camera, {zoom: zoom}, time, {ease: CoolUtil.getEaseFromString(ease),
+						onComplete: function(twn:FlxTween) {
+							defaultCamZoom = zoom;
+							if (onComplete != null) onComplete();
+						}
+					});
 				}
 				else
 				{
-					if (time > 0)
-					{
-						camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: function(twn:FlxTween) {
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
-					else
-					{
-						defaultCamZoom = zoom;
-						if (onComplete != null) onComplete();
-					}
+					camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
+						onComplete: function(twn:FlxTween) {
+							if (onComplete != null) onComplete();
+						}
+					});
 				}
 		}
 	}
@@ -2867,19 +2831,15 @@ class PlayState extends MusicBeatState
 	{
 		if (uiZoomTween != null) uiZoomTween.cancel();
 
+		if (time == 0) ease = 'instant';
+
 		switch(ease.toLowerCase())
 		{
 			case 'classic':
-				if (useLegacyCamera)
-				{
-					defaultHudZoom = zoom;
-					if (onComplete != null) onComplete();
-				}
-				else
-				{
-					uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
-					if (onComplete != null) onComplete();
-				}
+				if (useLegacyCamera) defaultHudZoom = zoom;
+				else uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
+
+				if (onComplete != null) onComplete();
 			case 'instant':
 				if (useLegacyCamera) camHUD.zoom = defaultHudZoom = zoom;
 				else defaultHudZoom = zoom;
@@ -2888,36 +2848,20 @@ class PlayState extends MusicBeatState
 			default:
 				if (useLegacyCamera)
 				{
-					if (time > 0)
-					{
-						uiZoomTween = FlxTween.tween(camHUD, {zoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: function(twn:FlxTween) {
-								defaultHudZoom = zoom;
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
-					else
-					{
-						camHUD.zoom = defaultHudZoom = zoom;
-						if (onComplete != null) onComplete();
-					}
+					uiZoomTween = FlxTween.tween(camHUD, {zoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
+						onComplete: function(twn:FlxTween) {
+							defaultHudZoom = zoom;
+							if (onComplete != null) onComplete();
+						}
+					});
 				}
 				else
 				{
-					if (time > 0)
-					{
-						uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
-							onComplete: function(twn:FlxTween) {
-								if (onComplete != null) onComplete();
-							}
-						});
-					}
-					else
-					{
-						defaultHudZoom = zoom;
-						if (onComplete != null) onComplete();
-					}
+					uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
+						onComplete: function(twn:FlxTween) {
+							if (onComplete != null) onComplete();
+						}
+					});
 				}
 		}
 	}
@@ -2966,6 +2910,8 @@ class PlayState extends MusicBeatState
 		camZooming = false;
 		inCutscene = false;
 		updateTime = false;
+
+		vSliceEvents.removeEvents();
 		
 		deathCounter = 0;
 		seenCutscene = false;
