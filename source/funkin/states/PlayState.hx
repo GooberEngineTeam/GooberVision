@@ -272,7 +272,7 @@ class PlayState extends MusicBeatState
 	/**
 	 * Toggle this if you want to use the old camera movement style
 	 */
-	public var useLegacyCamera:Bool = false;
+	public var cameraType:CameraType = DEFAULT;
 	
 	/**
 	 * Previous cameras target. used in story mode for a more seamless transition
@@ -1838,7 +1838,7 @@ class PlayState extends MusicBeatState
 		
 		checkEventNote();
 		
-		if (useLegacyCamera)
+		if (cameraType == LEGACY)
 		{
 			if (camZooming)
 			{
@@ -2302,7 +2302,7 @@ class PlayState extends MusicBeatState
 					if (Math.isNaN(camZoom)) camZoom = 0.015;
 					if (Math.isNaN(hudZoom)) hudZoom = 0.03;
 					
-					if (useLegacyCamera)
+					if (cameraType == LEGACY)
 					{
 						FlxG.camera.zoom += camZoom;
 						camHUD.zoom += hudZoom;
@@ -2697,8 +2697,6 @@ class PlayState extends MusicBeatState
 		if (gf != null && SONG.notes[curSection].gfSection)
 		{
 			focusCamera("gf", 0, 0, 4, "CLASSIC", false);
-
-			// if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(gf);
 			
 			scripts.call('onMoveCamera', ['gf']);
 			scripts.set('whosTurn', 'gf');
@@ -2711,8 +2709,6 @@ class PlayState extends MusicBeatState
 		else camCurTarget = isDad ? dad : boyfriend;
 		
 		focusCamera(isDad ? "dad" : "boyfriend", 0, 0, 4, "CLASSIC", false);
-
-		// if (useLegacyCamera && updateCamOffsets) updateCameraOffsets(camCurTarget);
 		
 		scripts.set('whosTurn', isDad ? 'dad' : 'boyfriend');
 		scripts.call('onMoveCamera', [isDad ? 'dad' : 'boyfriend']);
@@ -2797,17 +2793,17 @@ class PlayState extends MusicBeatState
 		switch(ease.toLowerCase())
 		{
 			case 'classic':
-				if (useLegacyCamera) defaultCamZoom = zoom;
+				if (cameraType == LEGACY) defaultCamZoom = zoom;
 				else camZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
 
 				if (onComplete != null) onComplete();
 			case 'instant':
-				if (useLegacyCamera) FlxG.camera.zoom = defaultCamZoom = zoom;
+				if (cameraType == LEGACY) FlxG.camera.zoom = defaultCamZoom = zoom;
 				else defaultCamZoom = zoom;
 
 				if (onComplete != null) onComplete();
 			default:
-				if (useLegacyCamera)
+				if (cameraType == LEGACY)
 				{
 					camZoomTween = FlxTween.tween(FlxG.camera, {zoom: zoom}, time, {ease: CoolUtil.getEaseFromString(ease),
 						onComplete: function(twn:FlxTween) {
@@ -2836,17 +2832,17 @@ class PlayState extends MusicBeatState
 		switch(ease.toLowerCase())
 		{
 			case 'classic':
-				if (useLegacyCamera) defaultHudZoom = zoom;
+				if (cameraType == LEGACY) defaultHudZoom = zoom;
 				else uiZoomTween = FlxTween.tween(this, {defaultHudZoom: zoom}, 2.5 / (cameraSpeed * playbackRate), {ease: FlxEase.expoOut});
 
 				if (onComplete != null) onComplete();
 			case 'instant':
-				if (useLegacyCamera) camHUD.zoom = defaultHudZoom = zoom;
+				if (cameraType == LEGACY) camHUD.zoom = defaultHudZoom = zoom;
 				else defaultHudZoom = zoom;
 
 				if (onComplete != null) onComplete();
 			default:
-				if (useLegacyCamera)
+				if (cameraType == LEGACY)
 				{
 					uiZoomTween = FlxTween.tween(camHUD, {zoom: zoom}, time / playbackRate, {ease: CoolUtil.getEaseFromString(ease),
 						onComplete: function(twn:FlxTween) {
@@ -3281,7 +3277,7 @@ class PlayState extends MusicBeatState
 		
 		if (camZooming && ClientPrefs.camZooms && curBeat % beatsPerZoom == beatOffset)
 		{
-			if (useLegacyCamera)
+			if (cameraType == LEGACY)
 			{
 				FlxG.camera.zoom += 0.015 * camZoomingMult;
 				camHUD.zoom += 0.03 * camZoomingMult;

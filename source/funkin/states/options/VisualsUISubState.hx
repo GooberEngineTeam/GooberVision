@@ -48,7 +48,7 @@ class VisualsUISubState extends BaseOptionsMenu
 
 		#if FEATURE_NOTE_FOLLOW
 		var option:Option = new Option('Note Follow Intensity:',
-			"How intense should the camera moving upon hitting a note be.\n[STILL EXPERIMENTAL AND PRONE TO ISSUES]",
+			"[IS NOT FUNCTIONAL AS OF NOW]\nHow intense should the camera moving upon hitting a note be.\n[STILL EXPERIMENTAL AND PRONE TO ISSUES]",
 			'noteCamIntensity',
 			FLOAT,
 			1);

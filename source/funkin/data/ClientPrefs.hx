@@ -107,7 +107,6 @@ class ClientPrefs
 	
 	@saveVar public static var downScroll:Bool = false;
 
-	@saveVar public static var middleScroll:Bool = false;
 	
 	@saveVar public static var opponentStrums:Bool = true;
 	
@@ -219,6 +218,14 @@ class ClientPrefs
 	];
 	
 	// unavailable / deprecated variables  ------------------------------------------------------------------------//
+	public static var middleScroll(get, never):Bool;
+
+	static function get_middleScroll():Bool
+	{
+		Logger.log("`Middlescroll` is deprecated and not available in this engine!", WARN, false);
+		return false;
+	}
+
 	public static var noteSplashes(get, never):Bool;
 	
 	static function get_noteSplashes():Bool
