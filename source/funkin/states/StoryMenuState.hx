@@ -115,7 +115,6 @@ class StoryMenuState extends MusicBeatState
 				grpWeekText.add(weekThing);
 				
 				weekThing.screenCenter(X);
-				// weekThing.updateHitbox();
 				
 				// Needs an offset thingie
 				if (isLocked)
@@ -151,10 +150,7 @@ class StoryMenuState extends MusicBeatState
 		difficultySelectors.add(leftArrow);
 		
 		Difficulty.reset();
-		if (lastDifficultyName == '')
-		{
-			lastDifficultyName = Difficulty.defaultDifficulty;
-		}
+		if (lastDifficultyName == '') lastDifficultyName = Difficulty.defaultDifficulty;
 		curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(lastDifficultyName)));
 		
 		sprDifficulty = new FlxSprite(0, leftArrow.y);
@@ -247,10 +243,7 @@ class StoryMenuState extends MusicBeatState
 				persistentUpdate = false;
 				openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
 			}
-			else if (controls.ACCEPT)
-			{
-				selectWeek();
-			}
+			else if (controls.ACCEPT) selectWeek();
 		}
 		
 		if (controls.BACK && !movedBack && !selectedWeek)
@@ -292,10 +285,7 @@ class StoryMenuState extends MusicBeatState
 			// We can't use Dynamic Array .copy() because that crashes HTML5, here's a workaround.
 			var songArray:Array<String> = [];
 			var leWeek:Array<Dynamic> = loadedWeeks[curWeek].songs;
-			for (i in 0...leWeek.length)
-			{
-				songArray.push(leWeek[i][0]);
-			}
+			for (i in 0...leWeek.length) songArray.push(leWeek[i][0]);
 			
 			selectedWeek = true;
 			
@@ -404,40 +394,22 @@ class StoryMenuState extends MusicBeatState
 		
 		bgSprite.visible = true;
 		var assetName:String = leWeek.weekBackground;
-		if (assetName == null || assetName.length < 1)
-		{
-			bgSprite.visible = false;
-		}
-		else
-		{
-			bgSprite.loadGraphic(Paths.image('menus/story/bgs/menu_' + assetName));
-		}
+		if (assetName == null || assetName.length < 1) bgSprite.visible = false;
+		else bgSprite.loadGraphic(Paths.image('menus/story/bgs/menu_' + assetName));
 		PlayState.storyMeta.curWeek = curWeek;
 		
 		Difficulty.reset();
 		var diffs:Array<String> = WeekData.getCurrentWeek().difficulties;
 		difficultySelectors.visible = unlocked;
 		
-		if (diffs != null && diffs.length > 0)
-		{
-			Difficulty.difficulties = diffs;
-		}
+		if (diffs != null && diffs.length > 0) Difficulty.difficulties = diffs;
 		
-		if (Difficulty.difficulties.contains(Difficulty.defaultDifficulty))
-		{
-			curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(Difficulty.defaultDifficulty)));
-		}
-		else
-		{
-			curDifficulty = 0;
-		}
+		if (Difficulty.difficulties.contains(Difficulty.defaultDifficulty)) curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(Difficulty.defaultDifficulty)));
+		else curDifficulty = 0;
 		
 		var newPos:Int = Difficulty.difficulties.indexOf(lastDifficultyName);
 		// Logger.log('Pos of ' + lastDifficultyName + ' is ' + newPos);
-		if (newPos > -1)
-		{
-			curDifficulty = newPos;
-		}
+		if (newPos > -1) curDifficulty = newPos;
 		updateText();
 		
 		scriptGroup.call('onChangeWeek', [change]);
@@ -454,23 +426,17 @@ class StoryMenuState extends MusicBeatState
 	function updateText()
 	{
 		var weekArray:Array<String> = loadedWeeks[curWeek].weekCharacters;
-		for (i in 0...grpWeekCharacters.length)
-		{
-			grpWeekCharacters.members[i].changeCharacter(weekArray[i]);
-		}
+		for (i in 0...grpWeekCharacters.length) grpWeekCharacters.members[i].changeCharacter(weekArray[i]);
 		
 		var leWeek:WeekData = loadedWeeks[curWeek];
 		var stringThing:Array<String> = [];
-		for (i in 0...leWeek.songs.length)
-		{
-			stringThing.push(leWeek.songs[i][0]);
-		}
+		if (leWeek.displayList != null && leWeek.displayList.length > 0) 
+			for (i in 0...leWeek.displayList.length) stringThing.push(leWeek.displayList[i]);
+		else 
+			for (i in 0...leWeek.songs.length) stringThing.push(leWeek.songs[i][0]);
 		
 		txtTracklist.text = '';
-		for (i in 0...stringThing.length)
-		{
-			txtTracklist.text += stringThing[i] + '\n';
-		}
+		for (i in 0...stringThing.length) txtTracklist.text += stringThing[i] + '\n';
 		
 		txtTracklist.text = txtTracklist.text.toUpperCase();
 		

@@ -42,6 +42,9 @@
 
                     <label text="Difficulties:" verticalAlign="left" />
                     <textfield width="200" id="difficultiesInputText"/>
+
+                    <label text="Display Song List" verticalAlign="left" />
+                    <textfield width="200" id="displayListInputText"/>
                 </vbox>
             </grid>
         </box>

@@ -254,6 +254,20 @@ class WeekEditorState extends UIState
 			}
 		}
 
+		storyDialog.displayListInputText.onChange = function(event) {
+			var splittedText:Array<String> = valToStringArray(storyDialog.displayListInputText.value, true);
+			for (i in 0...splittedText.length) splittedText[i] = splittedText[i].trim();
+			
+			while (splittedText.length < weekFile.displayList.length) weekFile.displayList.pop();
+			
+			for (i in 0...splittedText.length)
+			{
+				if (i >= weekFile.displayList.length) weekFile.displayList.push(splittedText[i]); // Add new song
+				else weekFile.displayList[i] = splittedText[i]; // Edit Song
+			}
+			updateText();
+		}
+
 		reloadAllShit();
 	}
 	
@@ -282,8 +296,9 @@ class WeekEditorState extends UIState
 		storyDialog.weekBeforeInputText.value = weekFile.weekBefore;
 		
 		storyDialog.difficultiesInputText.value = '';
-		if (weekFile.difficulties != null)
-			storyDialog.difficultiesInputText.value = weekFile.difficulties.join(',');
+		if (weekFile.difficulties != null) storyDialog.difficultiesInputText.value = weekFile.difficulties.join(',');
+
+		if (weekFile.displayList != null && weekFile.displayList.length > 0) storyDialog.displayListInputText.value = weekFile.displayList.join(',');
 		
 		storyDialog.lockedCheckbox.selected = !weekFile.startUnlocked;
 		lock.visible = storyDialog.lockedCheckbox.selected;
@@ -300,7 +315,14 @@ class WeekEditorState extends UIState
 		for (i in 0...grpWeekCharacters.length) grpWeekCharacters.members[i].changeCharacter(weekFile.weekCharacters[i]);
 		
 		var stringThing:Array<String> = [];
-		for (i in 0...weekFile.songs.length) stringThing.push(weekFile.songs[i][0]);
+		if (weekFile.displayList != null && weekFile.displayList.length > 0)
+		{
+			for (i in 0...weekFile.displayList.length) stringThing.push(weekFile.displayList[i]);
+		}
+		else
+		{
+			for (i in 0...weekFile.songs.length) stringThing.push(weekFile.songs[i][0]);
+		}
 		
 		txtTracklist.text = '';
 		for (i in 0...stringThing.length) txtTracklist.text += stringThing[i] + '\n';

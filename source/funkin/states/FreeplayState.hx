@@ -236,7 +236,7 @@ class FreeplayState extends MusicBeatState
 		{
 			if (info[0] != null) displayName = info[0];
 			if (info[1] != null) icon = info[1];
-			if (info[2] != null) color = FlxColor.fromRGB(info[2][0], info[2][1], info[2][2]).toHexString();
+			if (info[2] != null) color = FlxColor.fromInt(info[2]).toHexString();
 		}
 		else if (meta != null)
 		{

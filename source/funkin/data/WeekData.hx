@@ -22,6 +22,8 @@ typedef WeekFile =
 	var hideStoryMode:Bool;
 	var hideFreeplay:Bool;
 	var difficulties:Array<String>;
+	
+	var ?displayList:Array<String>;
 }
 
 class WeekData
@@ -34,6 +36,7 @@ class WeekData
 	// JSON variables
 	public var songs:Array<Dynamic> = [];
 	public var weekCharacters:Array<String> = [];
+	public var displayList:Array<String> = [];
 	public var weekBackground:String = '';
 	public var weekBefore:String = '';
 	public var storyName:String = '';
@@ -63,6 +66,7 @@ class WeekData
 				storyName: 'Your New Week',
 				weekName: 'Custom Week',
 				freeplayColor: [146, 113, 253],
+				displayList: [],
 				startUnlocked: true,
 				hiddenUntilUnlocked: false,
 				hideStoryMode: false,
