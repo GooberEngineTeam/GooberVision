@@ -28,6 +28,15 @@ class PsychHUD extends BaseHUD
 	override function init()
 	{
 		name = 'PSYCH';
+
+		rankColors = [
+			"KFC" => 0xFF54ff7c,
+			"SFC" => 0xffffee56,
+			"GFC" => 0xffffc156,
+			"FC" => 0xfff16439,
+			"SDCB" => 0xffff5959,
+			"Clear" => 0xFFabfff4,
+		];
 		
 		final healthGraphic = #if MODS_ALLOWED FunkinAssets.exists(Paths.mods('images/${Paths.UI_PREFIX}healthBar')) ? '${Paths.UI_PREFIX}healthBar' : #end 'UI/healthBar';
 		
