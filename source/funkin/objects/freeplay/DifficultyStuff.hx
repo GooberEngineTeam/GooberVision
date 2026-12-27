@@ -7,13 +7,9 @@ import funkin.input.Controls;
 
 class DifficultySelector extends FlxSprite
 {
-	var controls:Controls;
-
-	public function new(x:Float, y:Float, flipped:Bool, controls:Controls)
+	public function new(x:Float, y:Float, flipped:Bool)
 	{
 		super(x, y);
-
-		this.controls = controls;
 
 		frames = Paths.getSparrowAtlas('menus/freeplay/freeplaySelector');
 		animation.addByPrefix('shine', 'arrow pointer loop', 24);
@@ -22,15 +18,7 @@ class DifficultySelector extends FlxSprite
 		flipX = flipped;
 	}
 
-	override function update(elapsed:Float):Void
-	{
-		if (flipX && controls.UI_RIGHT_P) moveShitDown();
-		if (!flipX && controls.UI_LEFT_P) moveShitDown();
-
-		super.update(elapsed);
-	}
-
-	function moveShitDown():Void
+	public function moveShitDown():Void
 	{
 		offset.y -= 5;
 

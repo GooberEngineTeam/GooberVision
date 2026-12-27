@@ -55,5 +55,21 @@
             </vbox>
         </box>
 
+        <box text="Freeplay">
+
+            <grid columns="2">
+
+                <vbox>
+                    <label text="Capsule Style" verticalAlign="center" />
+                    <textfield placeholder="default" width="300" id="fpCapsuleField"/>
+
+                    <label text="Capsule Text Color" verticalAlign="center" />
+                    <color-picker-popup id="fpCapsuleColourPicker" verticalAlign="center"/>
+                </vbox>
+
+            </grid>
+
+        </box>
+
     </tabview>
 </dialog>

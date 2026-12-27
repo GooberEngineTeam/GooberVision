@@ -61,6 +61,9 @@ class FreeplayState extends MusicBeatState
 	public var intendedRating:Float = 0;
 	
 	public var grpSongs:FlxTypedGroup<SongMenuItem>;
+
+	var diffSelLeft:DifficultySelector;
+	var diffSelRight:DifficultySelector;
 	
 	public var pinkBack:FlxSprite;
 	public var arrowloop:FlxBackdrop;
@@ -136,10 +139,6 @@ class FreeplayState extends MusicBeatState
 		grpSongs = new FlxTypedGroup<SongMenuItem>();
 		add(grpSongs);
 		
-		Difficulty.reset();
-		if (lastDifficultyName == '') lastDifficultyName = Difficulty.defaultDifficulty;
-		curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(lastDifficultyName)));
-
 		sprDifficulty = new DifficultySprite(90, 80);
 		add(sprDifficulty);
 
@@ -196,10 +195,10 @@ class FreeplayState extends MusicBeatState
 		ratingText = new AtlasText(1185, 87, '69', FREEPLAY_CLEAR);
 		add(ratingText);
 
-		var diffSelLeft:DifficultySelector = new DifficultySelector(20, 70, false, controls);
+		diffSelLeft = new DifficultySelector(20, 70, false);
 		add(diffSelLeft);
 
-		var diffSelRight:DifficultySelector = new DifficultySelector(325, 70, true, controls);
+		diffSelRight = new DifficultySelector(325, 70, true);
 		add(diffSelRight);
 
 		debugBG = new FlxSprite().makeScaledGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
@@ -266,6 +265,9 @@ class FreeplayState extends MusicBeatState
 		var icon:String = "face";
 		var color:String = "#8DA399";
 		var iconFrames:Int = 2;
+
+		var capsuleStyle:String = "default";
+		var capsuleColor:String = "#00CCFF";
 		
 		final meta = getSongMeta(songName);
 		
@@ -281,9 +283,12 @@ class FreeplayState extends MusicBeatState
 			if (meta.freeplayIcon != null) icon = meta.freeplayIcon;
 			if (meta.freeplayIconFrames != null) iconFrames = meta.freeplayIconFrames;
 			if (meta.freeplayColor != null) color = meta.freeplayColor;
+
+			if (meta.fpCapsuleStyle != null) capsuleStyle = meta.fpCapsuleStyle;
+			if (meta.fpCapsuleColor != null) capsuleColor = meta.fpCapsuleColor;
 		}
 		
-		songs.push(new FreeplaySong(songName, displayName, weekName, icon, iconFrames, FlxColor.fromString(color)));
+		songs.push(new FreeplaySong(songName, displayName, weekName, icon, iconFrames, FlxColor.fromString(color), capsuleStyle, capsuleColor));
 	}
 	
 	function weekIsLocked(name:String):Bool
@@ -394,8 +399,16 @@ class FreeplayState extends MusicBeatState
 				return;
 			}
 			
-			if (controls.UI_LEFT_P) changeDiff(-1);
-			else if (controls.UI_RIGHT_P) changeDiff(1);
+			if (controls.UI_LEFT_P)
+			{
+				changeDiff(-1);
+				diffSelLeft.moveShitDown();
+			}
+			else if (controls.UI_RIGHT_P)
+			{
+				changeDiff(1);
+				diffSelRight.moveShitDown();
+			}
 			else if (controls.UI_UP_P || controls.UI_DOWN_P) changeDiff();
 			
 			if (controls.BACK)
@@ -608,8 +621,7 @@ class FreeplayState extends MusicBeatState
 			}
 		}
 		else Mods.currentModDirectory = tab.directory;
-		for (song in tab.songs)
-			addSong(song);
+		for (song in tab.songs) addSong(song);
 	}
 	
 	function changeDiff(change:Int = 0)
@@ -648,10 +660,7 @@ class FreeplayState extends MusicBeatState
 			
 			item.selected = false;
 			
-			if (idx == curSelected + 1)
-			{
-				item.selected = true;
-			}
+			if (idx == curSelected + 1) item.selected = true;
 			
 			item.targetPos.x = 270 + (60 * (Math.sin(idx - curSelected)));
 		}
@@ -666,29 +675,17 @@ class FreeplayState extends MusicBeatState
 		var songWeek = WeekData.weeksLoaded[songs[curSelected].week];
 		if (songWeek != null) weekDiffs = songWeek.difficulties;
 		
-		if (songMeta != null && songMeta.difficulties != null)
-		{
-			Difficulty.difficulties = songMeta.difficulties;
-		}
-		else if (weekDiffs != null && weekDiffs.length > 0)
-		{
-			Difficulty.difficulties = weekDiffs;
-		}
+		if (songMeta != null && songMeta.difficulties != null) Difficulty.difficulties = songMeta.difficulties;
+		else if (weekDiffs != null && weekDiffs.length > 0) Difficulty.difficulties = weekDiffs;
 		
 		if (Difficulty.difficulties.contains(Difficulty.defaultDifficulty))
 		{
 			curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(Difficulty.defaultDifficulty)));
 		}
-		else
-		{
-			curDifficulty = 0;
-		}
+		else curDifficulty = 0;
 		
 		var newPos:Int = Difficulty.difficulties.indexOf(lastDifficultyName);
-		if (newPos > -1)
-		{
-			curDifficulty = newPos;
-		}
+		if (newPos > -1) curDifficulty = newPos;
 		
 		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
 		intendedRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
@@ -739,8 +736,11 @@ class FreeplaySong
 	public var iconFrames:Int = 2;
 	public var color:Int = -7179779;
 	public var folder:String = "";
+
+	public var capsuleStyle:String = "default";
+	public var capsuleColor:String = "#00CCFF";
 	
-	public function new(song:String, displayName:String, week:String, songCharacter:String, iconFrames:Int, color:Int)
+	public function new(song:String, displayName:String, week:String, songCharacter:String, iconFrames:Int, color:Int, capsuleStyle:String, capsuleColor:String)
 	{
 		this.songName = song;
 		this.displayName = displayName;
@@ -750,6 +750,8 @@ class FreeplaySong
 		this.color = color;
 		this.folder = Mods.currentModDirectory;
 		if (this.folder == null) this.folder = '';
+		this.capsuleStyle = capsuleStyle;
+		this.capsuleColor = capsuleColor;
 	}
 }
 

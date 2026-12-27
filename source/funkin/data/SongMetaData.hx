@@ -16,6 +16,9 @@ typedef SongMetaData =
 	var ?freeplayColor:String;
 	var ?freeplayIcon:String;
 	var ?freeplayIconFrames:Int;
+
+	var ?fpCapsuleStyle:String;
+	var ?fpCapsuleColor:String;
 }
 
 class SongMeta

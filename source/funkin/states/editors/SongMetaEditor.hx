@@ -108,6 +108,8 @@ class SongMetaEditor extends UISubState
 		dialog.composerField.value = '';
 		dialog.charterfield.value = '';
 		dialog.coderField.value = '';
+
+		dialog.fpCapsuleField.value = '';
 		
 		dialog.title = 'Metadata Editor';
 	}
@@ -130,6 +132,7 @@ class SongMetaEditor extends UISubState
 		}
 		
 		var colour:Int = dialog.colourPicker.value;
+		var fpColour:Int = dialog.fpCapsuleColourPicker.value;
 		
 		final meta:SongMetaData =
 			{
@@ -139,6 +142,9 @@ class SongMetaEditor extends UISubState
 				freeplayColor: '0x' + colour.hex(),
 				freeplayIcon: dialog.iconField.value,
 				freeplayIconFrames: dialog.iconFrameStepper.value,
+
+				fpCapsuleStyle: dialog.fpCapsuleField.value,
+				fpCapsuleColor: '0x' + fpColour.hex(),
 				
 				composers: valToStringArray(dialog.composerField.value),
 				charters: valToStringArray(dialog.charterfield.value),
@@ -183,6 +189,12 @@ class SongMetaEditor extends UISubState
 		dialog.composerField.value = meta.composers?.join(',') ?? '';
 		dialog.charterfield.value = meta.charters?.join(',') ?? '';
 		dialog.coderField.value = meta.coders?.join(',') ?? '';
+
+		dialog.fpCapsuleField.value = meta.fpCapsuleStyle ?? '';
+
+		final fpColour = FlxColor.fromString(meta.fpCapsuleColor ?? '');
+		
+		dialog.fpCapsuleColourPicker.value = cast fpColour ?? 0xFF00CCFF;
 		
 		var title =
 			{

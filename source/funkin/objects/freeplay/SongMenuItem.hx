@@ -34,7 +34,7 @@ class SongMenuItem extends FlxSpriteGroup
 		super(x, y);
 
 		capsule = new FlxSprite();
-		capsule.frames = Paths.getSparrowAtlas('menus/freeplay/capsule');
+		capsule.frames = Paths.getSparrowAtlas('menus/freeplay/capsules/default');
 		capsule.animation.addByPrefix('selected', 'mp3 capsule w backing0', 24);
 		capsule.animation.addByPrefix('unselected', 'mp3 capsule w backing NOT SELECTED', 24);
 		add(capsule);
@@ -77,6 +77,11 @@ class SongMenuItem extends FlxSpriteGroup
 		if (y != null) this.y = y;
 		this.songData = songData;
 
+		capsule.frames = Paths.getSparrowAtlas('menus/freeplay/capsules/' + songData?.capsuleStyle ?? 'default');
+		capsule.animation.addByPrefix('selected', 'mp3 capsule w backing0', 24);
+		capsule.animation.addByPrefix('unselected', 'mp3 capsule w backing NOT SELECTED', 24);
+
+		if (songData != null) songText.applyStyle(songData);
 		songText.text = (songData?.displayName ?? songData?.songName) ?? 'Unknown';
 
 		if (songData?.songCharacter != null)

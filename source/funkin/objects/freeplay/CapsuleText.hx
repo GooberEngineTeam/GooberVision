@@ -1,5 +1,7 @@
 package funkin.objects.freeplay;
 
+import funkin.states.FreeplayState;
+
 import openfl.filters.BitmapFilterQuality;
 import flixel.text.FlxText;
 import flixel.group.FlxSpriteGroup;
@@ -15,6 +17,8 @@ class CapsuleText extends FlxSpriteGroup
 
 	var whiteText:FlxText;
 
+	var glowColor:FlxColor = 0xFF00CCFF;
+
 	public var text(default, set):String;
 
 	public var clipWidth(default, set):Int = 255;
@@ -29,10 +33,17 @@ class CapsuleText extends FlxSpriteGroup
 		whiteText = initText(songTitle, size);
 		text = songTitle;
 
-		blurredText.color = 0xFF00ccff;
+		blurredText.color = glowColor;
 		whiteText.color = 0xFFFFFFFF;
 		add(blurredText);
 		add(whiteText);
+	}
+
+	public function applyStyle(songData:FreeplaySong):Void
+	{
+		glowColor = FlxColor.fromString(songData?.capsuleColor ?? "#00CCFF");
+		blurredText.color = glowColor;
+		whiteText.textField.filters = [new openfl.filters.GlowFilter(glowColor, 1, 5, 5, 210, BitmapFilterQuality.MEDIUM)];
 	}
 
 	function initText(songTitle, size:Float):FlxText
@@ -81,7 +92,7 @@ class CapsuleText extends FlxSpriteGroup
 		blurredText.text = value;
 		whiteText.text = value;
 		checkClipWidth();
-		whiteText.textField.filters = [new openfl.filters.GlowFilter(0x00ccff, 1, 5, 5, 210, BitmapFilterQuality.MEDIUM)];
+		whiteText.textField.filters = [new openfl.filters.GlowFilter(glowColor, 1, 5, 5, 210, BitmapFilterQuality.MEDIUM)];
 
 		return text = value;
 	}
