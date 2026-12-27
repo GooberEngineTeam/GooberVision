@@ -1,4 +1,4 @@
-package funkin.objects;
+package funkin.objects.freeplay;
 
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
