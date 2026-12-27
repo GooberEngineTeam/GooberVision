@@ -18,6 +18,8 @@ Havee fun with NightmareVision V1! (***[follow me on twitter](https://twitter.co
 
 * MaybeMaru for [MoonChart](https://github.com/MaybeMaru/moonchart) and [Flixel-Animate](https://github.com/MaybeMaru/flixel-animate)
 
+* Mikolka9144 for [P-Slice](https://github.com/Psych-Slice/P-Slice) as the freeplay menu was built off of the menu used in that engine
+
 # How to compile NMV Engine
 
 ### Quick Note

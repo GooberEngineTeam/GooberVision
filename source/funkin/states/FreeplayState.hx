@@ -14,6 +14,9 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxStringUtil;
+import flixel.addons.display.FlxBackdrop;
+
+import funkin.game.shaders.AngleMask;
 
 import funkin.backend.Difficulty;
 import funkin.Mods;
@@ -24,8 +27,9 @@ import funkin.states.*;
 import funkin.states.substates.*;
 import funkin.data.*;
 import funkin.objects.*;
+import funkin.objects.freeplay.DifficultyStuff;
+import funkin.objects.freeplay.*;
 
-// todo rewrite this its kinda messy and not that safe
 class FreeplayState extends MusicBeatState
 {
 	public static var vocals:Null<FlxSound> = null;
@@ -47,9 +51,8 @@ class FreeplayState extends MusicBeatState
 	
 	public static var lastDifficultyName:String = '';
 	
-	public var scoreBG:FlxSprite;
-	public var scoreText:FlxText;
-	public var diffText:FlxText;
+	public var scoreText:FreeplayScore;
+	public var ratingText:AtlasText;
 	public var tabText:FlxText;
 	public var tabHint:FlxText;
 	public var lerpScore:Int = 0;
@@ -57,15 +60,20 @@ class FreeplayState extends MusicBeatState
 	public var intendedScore:Int = 0;
 	public var intendedRating:Float = 0;
 	
-	public var grpSongs:FlxTypedGroup<Alphabet>;
-	public var grpIcons:FlxTypedGroup<HealthIcon>;
-	public var curPlaying:Bool = false;
+	public var grpSongs:FlxTypedGroup<SongMenuItem>;
 	
-	public var bg:FlxSprite;
-	public var intendedColor:Int;
+	public var pinkBack:FlxSprite;
+	public var arrowloop:FlxBackdrop;
+	var colorTween:FreeplayColorTweener;
 	
+	var sprDifficulty:DifficultySprite;
+
+	var bgDad:FlxSprite;
+
 	var mayGoToChartConverter:Bool = false;
 	
+	var canFixMusic:Bool = true;
+
 	var turboGroup:TurboControlGroup;
 	var turboDown:TurboControl;
 	var turboUp:TurboControl;
@@ -77,6 +85,8 @@ class FreeplayState extends MusicBeatState
 		persistentUpdate = true;
 		PlayState.isStoryMode = false;
 		WeekData.reloadWeekFiles(false);
+		
+		colorTween = new FreeplayColorTweener(this);
 		
 		DiscordClient.changePresence("In the Menus");
 		
@@ -104,45 +114,53 @@ class FreeplayState extends MusicBeatState
 		scriptGroup.set('SongMetadata', FreeplaySong); // backwards compat bs ig
 		scriptGroup.set('FreeplaySong', FreeplaySong);
 		scriptGroup.set('WeekData', WeekData);
+
+		pinkBack = new FlxSprite().loadGraphic(Paths.image('menus/freeplay/pinkBack'));
+		pinkBack.color = 0xFFFFD4E9; // sets it to pink!
+		add(pinkBack);
 		
-		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
-		add(bg);
-		bg.screenCenter();
+		arrowloop = new FlxBackdrop(Paths.image('editors/noteSkinEditor/arrowloop'), X);
+		arrowloop.setGraphicSize(1280 * 2);
+		arrowloop.updateHitbox();
+		arrowloop.screenCenter();
+		arrowloop.scrollFactor.set();
+		arrowloop.alpha = 0.75;
+		add(arrowloop);
+
+		bgDad = new FlxSprite(pinkBack.width * 0.74, 0).loadGraphic(Paths.image('menus/freeplay/freeplayBGdad'));
+		bgDad.setGraphicSize(0, FlxG.height); // this makes the texture sizes consistent, for the angle shader
+		bgDad.updateHitbox();
+		bgDad.shader = new AngleMask();
+		add(bgDad);
 		
-		grpSongs = new FlxTypedGroup<Alphabet>();
+		grpSongs = new FlxTypedGroup<SongMenuItem>();
 		add(grpSongs);
 		
-		grpIcons = new FlxTypedGroup<HealthIcon>();
-		add(grpIcons);
-		
-		scoreText = new FlxText(0, 5, FlxG.width - 6, "", 32);
-		scoreText.setFormat(Paths.DEFAULT_FONT, 32, FlxColor.WHITE, RIGHT);
-		
-		final scoreBGSize = 66 + 33 * (Math.min(freeplayTabs.length, 2));
-		
-		scoreBG = new FlxSprite(scoreText.x - 6, 0).makeScaledGraphic(1, scoreBGSize, 0xFF000000);
-		scoreBG.alpha = 0.6;
-		add(scoreBG);
-		
-		diffText = new FlxText(scoreText.x, scoreText.y + 36, 0, "", 24);
-		diffText.font = scoreText.font;
-		add(diffText);
-		
-		tabText = new FlxText(diffText.x, diffText.y + 28, 0, 24);
-		tabText.font = scoreText.font;
+		Difficulty.reset();
+		if (lastDifficultyName == '') lastDifficultyName = Difficulty.defaultDifficulty;
+		curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(lastDifficultyName)));
+
+		sprDifficulty = new DifficultySprite(90, 80);
+		add(sprDifficulty);
+
+		var overhangStuff:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, 64, FlxColor.BLACK);
+		add(overhangStuff);
+
+		var fnfFreeplay:FlxText = new FlxText(8, 8, 0, 'FREEPLAY', 48);
+		fnfFreeplay.font = Paths.DEFAULT_FONT;
+		add(fnfFreeplay);
+
+		tabText = new FlxText(8, 8, FlxG.width - 8 - 8, '', 24);
+		tabText.setFormat(fnfFreeplay.font, 24, FlxColor.WHITE, RIGHT);
 		add(tabText);
-		
-		tabHint = new FlxText(tabText.x, tabText.y + 28, 0, 24);
-		tabHint.font = scoreText.font;
-		tabHint.text = "Press TAB to switch tabs.";
-		tabHint.color = FlxColor.GRAY;
+
+		tabHint = new FlxText(tabText.x, tabText.y + 28, FlxG.width - 8 - 8, "Press TAB to switch tabs.", 24);
+		tabHint.setFormat(tabText.font, 24, FlxColor.GRAY, RIGHT);
 		add(tabHint);
 		
 		if (freeplayTabs.length <= 1) tabHint.kill();
 		
 		if (freeplayTabs.length == 0) tabText.kill();
-		
-		add(scoreText);
 		
 		var textBG:FlxSprite = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
 		textBG.alpha = 0.6;
@@ -156,6 +174,34 @@ class FreeplayState extends MusicBeatState
 		text.scrollFactor.set();
 		add(text);
 		
+		var fnfHighscoreSpr:FlxSprite = new FlxSprite(860, 70);
+		fnfHighscoreSpr.frames = Paths.getSparrowAtlas('menus/freeplay/highscore');
+		fnfHighscoreSpr.animation.addByPrefix('highscore', 'highscore small instance 1', 24, false);
+		fnfHighscoreSpr.setGraphicSize(0, Std.int(fnfHighscoreSpr.height * 1));
+		fnfHighscoreSpr.updateHitbox();
+		add(fnfHighscoreSpr);
+
+		new FlxTimer().start(FlxG.random.float(12, 50), function(tmr)
+		{
+			fnfHighscoreSpr.animation.play('highscore');
+			tmr.time = FlxG.random.float(20, 60);
+		}, 0);
+
+		scoreText = new FreeplayScore(460, 60, 7, 100);
+		add(scoreText);
+
+		var clearBoxSprite:FlxSprite = new FlxSprite(1165, 65).loadGraphic(Paths.image('menus/freeplay/clearBox'));
+		add(clearBoxSprite);
+
+		ratingText = new AtlasText(1185, 87, '69', FREEPLAY_CLEAR);
+		add(ratingText);
+
+		var diffSelLeft:DifficultySelector = new DifficultySelector(20, 70, false, controls);
+		add(diffSelLeft);
+
+		var diffSelRight:DifficultySelector = new DifficultySelector(325, 70, true, controls);
+		add(diffSelRight);
+
 		debugBG = new FlxSprite().makeScaledGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		debugBG.alpha = 0;
 		add(debugBG);
@@ -166,19 +212,17 @@ class FreeplayState extends MusicBeatState
 		debugTxt.screenCenter(Y);
 		add(debugTxt);
 		
+		scoreText.updateScore(0);
+
+		intendedRating = 0;
+
 		WeekData.setDirectoryFromWeek();
 		
 		changeTab();
 		
 		changeDiff();
 		
-		bg.color = songs[curSelected].color;
-		intendedColor = bg.color;
-		
-		if (lastDifficultyName == '')
-		{
-			lastDifficultyName = Difficulty.defaultDifficulty;
-		}
+		if (lastDifficultyName == '') lastDifficultyName = Difficulty.defaultDifficulty;
 		curDifficulty = Math.round(Math.max(0, Difficulty.defaultDifficulties.indexOf(lastDifficultyName)));
 		
 		super.create();
@@ -196,28 +240,21 @@ class FreeplayState extends MusicBeatState
 	{
 		for (i in 0...songs.length)
 		{
-			var songText:Alphabet = new Alphabet(0, (70 * i) + 30, songs[i].displayName, true);
-			songText.isMenuItem = true;
-			songText.targetY = i;
+			var songText:SongMenuItem = grpSongs.recycle(SongMenuItem); 
+
+			songText.init(FlxG.width, 0, songs[i]);
+			songText.y = songText.intendedY(i + 1) + 10;
+			songText.targetPos.x = songText.x;
+			songText.ID = i;
+			songText.capsule.alpha = 0.5;
+			songText.songText.visible = false;
+
+			songText.checkClip();
+			songText.forcePosition();
+
 			grpSongs.add(songText);
 			
-			if (songText.width > 980)
-			{
-				var textScale:Float = 980 / songText.width;
-				songText.scale.x = textScale;
-				for (letter in songText.lettersArray)
-				{
-					letter.x *= textScale;
-					letter.offset.x *= textScale;
-				}
-			}
-			
 			Mods.currentModDirectory = songs[i].folder;
-			var icon:HealthIcon = new HealthIcon(songs[i].songCharacter);
-			icon.frameCount = songs[i].iconFrames;
-			icon.sprTracker = songText;
-			
-			grpIcons.add(icon);
 		}
 		
 		changeSelection();
@@ -259,11 +296,12 @@ class FreeplayState extends MusicBeatState
 			&& (!StoryMenuState.weekCompleted.exists(leWeek.weekBefore) || !StoryMenuState.weekCompleted.get(leWeek.weekBefore)));
 	}
 	
+	var busy:Bool = false;
 	var instPlaying:Int = -1;
 	
 	override function update(elapsed:Float)
 	{
-		if (FlxG.sound.music != null && FlxG.sound.music.volume < 0.7)
+		if ((FlxG.sound.music != null && FlxG.sound.music.volume < 0.7) && canFixMusic)
 		{
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;
 		}
@@ -276,171 +314,198 @@ class FreeplayState extends MusicBeatState
 		if (Math.abs(lerpScore - intendedScore) <= 10) lerpScore = intendedScore;
 		if (Math.abs(lerpRating - intendedRating) <= 0.01) lerpRating = intendedRating;
 		
-		var ratingSplit:Array<String> = Std.string(funkin.utils.MathUtil.floorDecimal(lerpRating * 100, 2)).split('.');
-		if (ratingSplit.length < 2)
-		{ // No decimals, add an empty space
-			ratingSplit.push('');
-		}
-		
-		while (ratingSplit[1].length < 2)
-		{ // Less than 2 decimals in it, add decimals then
-			ratingSplit[1] += '0';
-		}
-		
-		scoreText.text = 'PERSONAL BEST: ' + FlxStringUtil.formatMoney(lerpScore, false) + ' (' + ratingSplit.join('.') + '%)';
-		positionHighscore();
-		
-		var shiftMult:Int = 1;
-		if (FlxG.keys.pressed.SHIFT) shiftMult = 3;
-		
-		if (freeplayTabs.length > 1)
-		{
-			if (FlxG.keys.justPressed.TAB)
-			{
-				if (FlxG.keys.pressed.SHIFT) changeTab(-1);
-				else changeTab(1);
-				
-				changeDiff();
-				changeSelection();
-			}
-		}
-		
-		if (songs.length > 1)
-		{
-			if(FlxG.keys.justPressed.HOME)
-			{
-				curSelected = 0;
-				changeSelection();
-			}
-			else if(FlxG.keys.justPressed.END)
-			{
-				curSelected = songs.length - 1;
-				changeSelection();	
-			}
-			if (turboDown.PRESSED || turboUp.PRESSED)
-			{
-				changeSelection((controls.UI_UP ? -shiftMult : shiftMult));
-				changeDiff();
-			}
+		scoreText.updateScore(lerpScore);
 
-			if(FlxG.mouse.wheel != 0)
-			{
-				changeSelection(-shiftMult * FlxG.mouse.wheel);
-				changeDiff();
-			}
+		ratingText.text = '${Math.floor(lerpRating * 100)}';
+
+		switch (ratingText.text.length)
+		{
+			case 3: ratingText.offset.x = 10;
+			case 2: ratingText.offset.x = 0;
+			case 1: ratingText.offset.x = -24;
+			default: ratingText.offset.x = 0;
 		}
 		
-		if (mayGoToChartConverter)
+		if (!busy)
 		{
-			if (controls.ACCEPT)
+			if (arrowloop != null) arrowloop.x += 0.25 * (elapsed * 240);
+			
+			var shiftMult:Int = 1;
+			if (FlxG.keys.pressed.SHIFT) shiftMult = 3;
+			
+			if (freeplayTabs.length > 1)
 			{
-				FlxG.switchState(() -> new funkin.states.editors.ChartConverterState());
-				ChartConverterState.goToFreeplay = true;
-			}
-			if (controls.BACK)
-			{
-				mayGoToChartConverter = false;
-				changeSelection();
-			}
-			
-			super.update(elapsed);
-			return;
-		}
-		
-		if (FlxG.keys.justPressed.SEVEN)
-		{
-			persistentUpdate = false;
-			openSubState(new funkin.states.editors.SongMetaEditor(songs[curSelected].songName));
-			return;
-		}
-		
-		if (controls.UI_LEFT_P) changeDiff(-1);
-		else if (controls.UI_RIGHT_P) changeDiff(1);
-		else if (controls.UI_UP_P || controls.UI_DOWN_P) changeDiff();
-		
-		if (controls.BACK)
-		{
-			persistentUpdate = false;
-			FlxTween.cancelTweensOf(bg, ['color']);
-			
-			FlxG.sound.play(Paths.sound('cancelMenu'));
-			FlxG.switchState(new MainMenuState());
-		}
-		
-		if (FlxG.keys.justPressed.CONTROL)
-		{
-			persistentUpdate = false;
-			openSubState(new GameplayChangersSubstate());
-		}
-		else if (FlxG.keys.justPressed.SPACE)
-		{
-			if (instPlaying != curSelected)
-			{
-				destroyFreeplayVocals();
-				if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
-				Mods.currentModDirectory = songs[curSelected].folder;
-				PlayState.SONG = Chart.fromSong(songs[curSelected].songName, curDifficulty);
-				
-				// ??? why would you ever to do rewrite this
-				if (PlayState.SONG.needsVoices) vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
-				else vocals = new FlxSound();
-				
-				FlxG.sound.list.add(vocals);
-				FunkinSound.playMusic(Paths.inst(PlayState.SONG.song), 0.7);
-				vocals.play();
-				vocals.persist = true;
-				vocals.looped = true;
-				vocals.volume = 0.7;
-				instPlaying = curSelected;
-			}
-		}
-		else if (controls.ACCEPT)
-		{
-			persistentUpdate = false;
-			
-			final songName = Paths.sanitize(songs[curSelected].songName.toLowerCase());
-			
-			final songRet = PlayState.prepareForSong(songName, curDifficulty, false);
-			
-			if (songRet != null)
-			{
-				var error = songRet.toString();
-				
-				if (error.contains('incompatible format') && !error.contains(ChartFormat.UNKNOWN)) // scuffed method...
+				if (FlxG.keys.justPressed.TAB)
 				{
-					error += "\n\nIf you'd like to enter the chart converter press Accept.\nOtherwise, press Cancel to go back";
-					mayGoToChartConverter = true;
+					if (FlxG.keys.pressed.SHIFT) changeTab(-1);
+					else changeTab(1);
+					
+					changeDiff();
+					changeSelection();
+				}
+			}
+			
+			if (songs.length > 1)
+			{
+				if(FlxG.keys.justPressed.HOME)
+				{
+					curSelected = 0;
+					changeSelection();
+				}
+				else if(FlxG.keys.justPressed.END)
+				{
+					curSelected = songs.length - 1;
+					changeSelection();	
+				}
+				if (turboDown.PRESSED || turboUp.PRESSED)
+				{
+					changeSelection((controls.UI_UP ? -shiftMult : shiftMult));
+					changeDiff();
+				}
+
+				if(FlxG.mouse.wheel != 0)
+				{
+					changeSelection(-shiftMult * FlxG.mouse.wheel);
+					changeDiff();
+				}
+			}
+			
+			if (mayGoToChartConverter)
+			{
+				if (controls.ACCEPT)
+				{
+					FlxG.switchState(() -> new funkin.states.editors.ChartConverterState());
+					ChartConverterState.goToFreeplay = true;
+				}
+				if (controls.BACK)
+				{
+					mayGoToChartConverter = false;
+					changeSelection();
 				}
 				
-				final message = 'Failed to load song.\nException: $error';
-				debugBG.alpha = 0.7;
-				debugTxt.text = message;
-				debugTxt.screenCenter(Y);
-				
-				FlxG.sound.play(Paths.sound('cancelMenu'));
-				
-				super.update(FlxG.elapsed);
+				super.update(elapsed);
 				return;
 			}
 			
-			FlxTween.cancelTweensOf(bg, ['color']);
-			
-			if (FlxG.keys.pressed.SHIFT) FlxG.switchState(new ChartEditorState());
-			else
+			if (FlxG.keys.justPressed.SEVEN)
 			{
-				PlayState.chartingMode = false;
-				FlxG.switchState(new PlayState());
+				persistentUpdate = false;
+				openSubState(new funkin.states.editors.SongMetaEditor(songs[curSelected].songName));
+				return;
 			}
 			
-			if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
+			if (controls.UI_LEFT_P) changeDiff(-1);
+			else if (controls.UI_RIGHT_P) changeDiff(1);
+			else if (controls.UI_UP_P || controls.UI_DOWN_P) changeDiff();
 			
-			destroyFreeplayVocals();
-		}
-		else if (controls.RESET)
-		{
-			persistentUpdate = false;
-			openSubState(new ResetScoreSubState(songs[curSelected].displayName, curDifficulty, songs[curSelected].songCharacter));
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			if (controls.BACK)
+			{
+				busy = true;
+				FlxTween.globalManager.clear();
+				FlxTimer.globalManager.clear();
+
+				persistentUpdate = false;
+				if (colorTween != null) colorTween.cancelTween();
+				
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.switchState(new MainMenuState());
+			}
+			
+			if (FlxG.keys.justPressed.CONTROL)
+			{
+				persistentUpdate = false;
+				openSubState(new GameplayChangersSubstate());
+			}
+			else if (FlxG.keys.justPressed.SPACE)
+			{
+				if (instPlaying != curSelected)
+				{
+					destroyFreeplayVocals();
+					if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
+					Mods.currentModDirectory = songs[curSelected].folder;
+					PlayState.SONG = Chart.fromSong(songs[curSelected].songName, curDifficulty);
+					
+					// ??? why would you ever to do rewrite this
+					if (PlayState.SONG.needsVoices) vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+					else vocals = new FlxSound();
+					
+					FlxG.sound.list.add(vocals);
+					FunkinSound.playMusic(Paths.inst(PlayState.SONG.song), 0.7);
+					vocals.play();
+					vocals.persist = true;
+					vocals.looped = true;
+					vocals.volume = 0.7;
+					instPlaying = curSelected;
+				}
+			}
+			else if (controls.ACCEPT)
+			{
+				busy = true;
+
+				persistentUpdate = false;
+				
+				final songName = Paths.sanitize(songs[curSelected].songName.toLowerCase());
+				
+				final songRet = PlayState.prepareForSong(songName, curDifficulty, false);
+				
+				if (songRet != null)
+				{
+					var error = songRet.toString();
+					
+					if (error.contains('incompatible format') && !error.contains(ChartFormat.UNKNOWN)) // scuffed method...
+					{
+						error += "\n\nIf you'd like to enter the chart converter press Accept.\nOtherwise, press Cancel to go back";
+						mayGoToChartConverter = true;
+					}
+					
+					final message = 'Failed to load song.\nException: $error';
+					debugBG.alpha = 0.7;
+					debugTxt.text = message;
+					debugTxt.screenCenter(Y);
+
+					busy = false;
+					
+					FlxG.sound.play(Paths.sound('cancelMenu'));
+					
+					super.update(FlxG.elapsed);
+					return;
+				}
+				
+				colorTween?.cancelTween();
+				
+				if (FlxG.keys.pressed.SHIFT) FlxG.switchState(new ChartEditorState());
+				else
+				{
+					FlxG.sound.play(Paths.sound('confirmMenu'));
+
+					canFixMusic = false;
+
+					grpSongs.members[curSelected].forcePosition();
+					grpSongs.members[curSelected].confirm();
+
+					FlxTween.color(pinkBack, 0.33, 0xFFFFD0D5, 0xFF171831, {ease: FlxEase.quadOut});
+					FlxTween.color(arrowloop, 0.33, 0xFFFFD0D5, 0xFF171831, {ease: FlxEase.quadOut});
+
+					new FlxTimer().start(1, function(tmr:FlxTimer)
+					{
+						persistentUpdate = false;
+						Mods.currentModDirectory = songs[curSelected].folder;
+						
+						PlayState.chartingMode = false;
+						FlxG.switchState(new PlayState());
+					});
+				}
+				
+				if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
+				
+				destroyFreeplayVocals();
+			}
+			else if (controls.RESET)
+			{
+				persistentUpdate = false;
+				openSubState(new ResetScoreSubState(songs[curSelected].displayName, curDifficulty, songs[curSelected].songCharacter));
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+			}
 		}
 		
 		super.update(elapsed);
@@ -554,14 +619,13 @@ class FreeplayState extends MusicBeatState
 		
 		curDifficulty = FlxMath.wrap(curDifficulty + change, 0, Difficulty.difficulties.length - 1);
 		
+		sprDifficulty.change(Difficulty.difficulties[curDifficulty]);
 		lastDifficultyName = Difficulty.difficulties[curDifficulty];
 		
 		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
 		intendedRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
 		
 		PlayState.storyMeta.difficulty = curDifficulty;
-		diffText.text = '< ' + Difficulty.getCurrentDifficultyString().toUpperCase() + ' >';
-		positionHighscore();
 	}
 	
 	function changeSelection(diff:Int = 0)
@@ -574,26 +638,22 @@ class FreeplayState extends MusicBeatState
 		curSelected = FlxMath.wrap(curSelected + diff, 0, songs.length - 1);
 		
 		var newColor:Int = songs[curSelected].color;
-		if (newColor != intendedColor)
-		{
-			FlxTween.cancelTweensOf(bg, ['color']);
-			intendedColor = newColor;
-			FlxTween.color(bg, 1, bg.color, intendedColor);
-		}
-		
-		grpIcons.forEach((icon) -> icon.alpha = 0.6);
-		grpIcons.members[curSelected].alpha = 1;
+		colorTween.tweenColor(newColor);
 		
 		for (idx => item in grpSongs.members)
 		{
-			item.targetY = idx - curSelected;
+			idx += 1;
 			
-			item.alpha = 0.6;
+			item.targetPos.y = item.intendedY(idx - curSelected);
 			
-			if (item.targetY == 0)
+			item.selected = false;
+			
+			if (idx == curSelected + 1)
 			{
-				item.alpha = 1;
+				item.selected = true;
 			}
+			
+			item.targetPos.x = 270 + (60 * (Math.sin(idx - curSelected)));
 		}
 		
 		Mods.currentModDirectory = songs[curSelected].folder;
@@ -643,6 +703,12 @@ class FreeplayState extends MusicBeatState
 		
 		currentTab = FlxMath.wrap(currentTab + diff, 0, len);
 		tabText.text = "[ " + (freeplayTabs[currentTab].title ?? 'Unknown') + " ]";
+
+		for (cap in grpSongs.members)
+		{
+			cap.songText.resetText();
+			cap.kill();
+		}
 		
 		clearSongs();
 		
@@ -661,25 +727,6 @@ class FreeplayState extends MusicBeatState
 			
 			grpSongs.clear();
 		}
-		
-		if (grpIcons != null)
-		{
-			grpIcons.forEach(icon -> icon?.destroy());
-			
-			grpIcons.clear();
-		}
-	}
-	
-	private function positionHighscore()
-	{
-		scoreBG.scale.x = scoreText.textField.textWidth + 12 + 6;
-		scoreBG.x = FlxG.width - (scoreBG.scale.x / 2);
-		diffText.x = Std.int(scoreBG.x + (scoreBG.width / 2));
-		diffText.x -= diffText.textField.textWidth / 2;
-		tabText.x = Std.int(scoreBG.x + (scoreBG.width / 2));
-		tabText.x -= tabText.textField.textWidth / 2;
-		tabHint.x = Std.int(scoreBG.x + (scoreBG.width / 2));
-		tabHint.x -= tabHint.textField.textWidth / 2;
 	}
 }
 
