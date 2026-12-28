@@ -54,7 +54,6 @@ class Project extends HXProject
 	static final FEATURE_DISCORD_RPC:FeatureFlag = "FEATURE_DISCORD_RPC";
 	static final FEATURE_EPIC_RATINGS:FeatureFlag = "FEATURE_EPIC_RATINGS";
 	static final FEATURE_DEV_MODE:FeatureFlag = "FEATURE_DEV_MODE";
-	static final FEATURE_NOTE_FOLLOW:FeatureFlag = "FEATURE_NOTE_FOLLOW";
 	static final FEATURE_SCREENSHOTS:FeatureFlag = "FEATURE_SCREENSHOTS";
 
 	static final FEATURE_LOG_TRACE:FeatureFlag = "FEATURE_LOG_TRACE";
@@ -159,7 +158,6 @@ class Project extends HXProject
 		FEATURE_DISCORD_RPC.apply(this, isCPP() && (!isAndroid() || !isIOS()));
 		FEATURE_EPIC_RATINGS.apply(this, true);
 		FEATURE_DEV_MODE.apply(this, true);
-		FEATURE_NOTE_FOLLOW.apply(this, true);
 		FEATURE_SCREENSHOTS.apply(this, isDesktop());
 
 		FEATURE_LOG_TRACE.apply(this, true);

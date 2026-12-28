@@ -88,14 +88,6 @@ class ClientPrefs
 	
 	@saveVar public static var healthBarAlpha:Float = 1;
 	
-	#if FEATURE_NOTE_FOLLOW
-	@saveVar public static var noteCamIntensity:Float = 1.0;
-	#else
-	public static var noteCamIntensity(get, never):Float;
-
-	static function get_noteCamIntensity():Float return 0.0;
-	#end
-	
 	@saveVar public static var underlayType:String = 'Lane Underlay';
 	
 	@saveVar public static var underlayOpacity:Float = 0.0;
@@ -222,7 +214,7 @@ class ClientPrefs
 
 	static function get_middleScroll():Bool
 	{
-		Logger.log("`Middlescroll` is deprecated and not available in this engine!", WARN, false);
+		Logger.log("`Middlescroll` is no longer available in this engine!", WARN, false);
 		return false;
 	}
 
@@ -238,7 +230,7 @@ class ClientPrefs
 	
 	static function get_pauseMusic():String
 	{
-		Logger.log("pauseMusic is deprecated and no longer available", WARN, false);
+		Logger.log("pauseMusic is no longer available in this engine!", WARN, false);
 		return "breakfast";
 	}
 	
@@ -246,7 +238,7 @@ class ClientPrefs
 	
 	static function get_comboStacking():Bool
 	{
-		Logger.log("comboStacking is deprecated and no longer available", WARN, false);
+		Logger.log("comboStacking is no longer available in this engine!", WARN, false);
 		return false;
 	}
 	
@@ -254,8 +246,16 @@ class ClientPrefs
 	
 	static function get_camFollowsCharacters():Bool
 	{
-		Logger.log("camFollowsCharacters is deprecated, use noteCamIntensity instead", WARN, false);
-		return (noteCamIntensity > 0);
+		Logger.log("camFollowsCharacters is no longer available in this engine!", WARN, false);
+		return false;
+	}
+
+	public static var noteCamIntensity(get, never):Float;
+
+	static function get_noteCamIntensity():Float
+	{
+		Logger.log("`NoteCamIntensity` is no longer available in this engine!", WARN, false);
+		return 0.0;
 	}
 	
 	// keybinds ------------------------------------------------------------------------//

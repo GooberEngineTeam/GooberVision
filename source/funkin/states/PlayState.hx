@@ -171,8 +171,6 @@ class PlayState extends MusicBeatState
 
 	public var cameraLerping:Bool = true;
 	
-	public var updateCamOffsets:Bool = true;
-	
 	/**
 	 * Container of all boyfriend's used in the state
 	 * 
@@ -263,8 +261,6 @@ class PlayState extends MusicBeatState
 	 */
 	var camFollow:FlxObject;
 	var camFollowTween:FlxTween;
-	
-	var camFollowOffset:FlxPoint;
 	
 	private var camZoomTween:FlxTween;
 	private var uiZoomTween:FlxTween;
@@ -759,8 +755,6 @@ class PlayState extends MusicBeatState
 		
 		camFollow = new FlxObject(camPos.x, camPos.y, 1, 1);
 		add(camFollow);
-		
-		camFollowOffset = new FlxPoint();
 
 		camPos.put();
 		
@@ -1780,8 +1774,6 @@ class PlayState extends MusicBeatState
 	{
 		if (generatedMusic && !endingSong && !isCameraOnForcedPos) moveCameraSection();
 		
-		if (updateCamOffsets) updateCameraOffsets(camCurTarget);
-		
 		if (cameraLerping && !inCutscene) FlxG.camera.followLerp = (.04 * cameraSpeed);
 		
 		final arg = [elapsed];
@@ -2387,7 +2379,6 @@ class PlayState extends MusicBeatState
 				if (Math.isNaN(val2)) val2 = 0;
 				
 				isCameraOnForcedPos = false;
-				updateCamOffsets = true;
 				if (!Math.isNaN(Std.parseFloat(value1)) || !Math.isNaN(Std.parseFloat(value2))) focusCamera("position", val1, val2, 2.5, "CLASSIC", true);
 				
 			case 'Alt Idle Animation':
@@ -2645,9 +2636,7 @@ class PlayState extends MusicBeatState
 				positionData.y = Y;
 		}
 		
-		updateCamOffsets = (target.toLowerCase() != "position");
-		
-		scripts.call('onFocusCamera', [target, updateCamOffsets]);
+		scripts.call('onFocusCamera', [target]);
 
 		isCameraOnForcedPos = false;
 
@@ -2688,7 +2677,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		
-		scripts.call('onFocusCameraPost', [target, updateCamOffsets]);
+		scripts.call('onFocusCameraPost', [target]);
 	}
 	
 	function moveCameraSection():Void
@@ -2747,18 +2736,6 @@ class PlayState extends MusicBeatState
 		desiredPos.x += girlfriendCameraOffset[0];
 		
 		return desiredPos;
-	}
-	
-	function updateCameraOffsets(char:Character)
-	{
-		if (ClientPrefs.noteCamIntensity == 0) return;
-
-		final displacement = (char.getSingDisplacement() * ClientPrefs.noteCamIntensity);
-		
-		camFollowOffset.x = displacement.x;
-		camFollowOffset.y = displacement.y;
-			
-		displacement.putWeak();
 	}
 	
 	/**

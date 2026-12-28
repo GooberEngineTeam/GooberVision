@@ -53,8 +53,6 @@ class VSliceEventParser
         switch(name)
         {
             case "FocusCamera":
-                instance.updateCamOffsets = false;
-
                 var focusChar:String = "Player";
 
                 switch (values.char)
