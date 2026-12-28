@@ -17,7 +17,9 @@ class CharacterParser
 	**/
 	public static function findCharacterPath(id:String):String
 	{
-		var path = Paths.findFileWithExts('data/characters/$id', ['json', 'xml']);
+		var path = Paths.findFileWithExts('data/characters/$id/data', ['json', 'xml']);
+
+		if (!FunkinAssets.exists(path)) path = Paths.findFileWithExts('data/characters/$id', ['json', 'xml']);
 		
 		if (!FunkinAssets.exists(path)) path = Paths.findFileWithExts('characters/$id', ['json', 'xml']);
 		
