@@ -40,12 +40,12 @@ class ScriptedHUD extends BaseHUD
 		return script.call(func, args).returnValue;
 	}
 
-    override function onSongStart()
+    override public function onSongStart()
     {
         if (script.exists('onSongStart')) script.call('onSongStart');
     }
 
-    override function update(elapsed:Float)
+    override public function update(elapsed:Float)
 	{
 		if (script.exists('onUpdate')) script.call('onUpdate', [elapsed]);
         
@@ -54,17 +54,17 @@ class ScriptedHUD extends BaseHUD
         if (script.exists('onUpdatePost')) script.call('onUpdatePost', [elapsed]);
 	}
 	
-	override function beatHit()
+	override public function beatHit()
 	{
 		if (script.exists('onBeatHit')) script.call('onBeatHit');
 	}
 	
-	override function onCharacterChange()
+	override public function onCharacterChange()
 	{
 		if (script.exists('onCharacterChange')) script.call('onCharacterChange');
 	}
 	
-	override function onHealthChange(health:Float)
+	override public function onHealthChange(health:Float)
 	{
 		if (script.exists('onHealthChange')) script.call('onHealthChange', [health]);
 	}
@@ -74,26 +74,31 @@ class ScriptedHUD extends BaseHUD
         if (script.exists('onUpdateScore')) script.call('onUpdateScore', [score, accuracy, misses, missed]);
     }
 	
-	override function popUpScore(daRating:Rating, combo:Int, note:Note)
+	override public function popUpScore(daRating:Rating, combo:Int, note:Note)
 	{
 		if (script.exists('onPopUpScore')) script.call('onPopUpScore', [daRating, combo, note]);
 		
 		if (script.exists('onPopUpScorePost')) script.call('onPopUpScorePost', [daRating, combo, note]);
 	}
 
-	override function onEvent(ev:String, v1:String, v2:String):Void
+	override public function onEvent(ev:String, v1:String, v2:String):Void
 	{
 		if (script.exists('onEvent')) script.call('onEvent', [ev, v1, v2]);
 	}
 
-	override function onEventPush(event:EventNote):Void
+	override public function onEventPush(event:EventNote):Void
 	{
 		if (script.exists('onEventPush')) script.call('onEventPush', [event]);
 	}
 	
-	override function cachePopUpScore()
+	override public function cachePopUpScore()
 	{
 		if (script.exists('cachePopUpScore')) script.call('cachePopUpScore');
+	}
+
+	override public function onVSliceEvent(name:String, values:Dynamic)
+	{
+		if (script.exists('onVSliceEvent')) script.call('onVSliceEvent', [name, values]);
 	}
 
     public override function destroy():Void

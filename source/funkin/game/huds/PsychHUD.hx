@@ -280,6 +280,23 @@ class PsychHUD extends BaseHUD
 		final newPercent:Null<Float> = FlxMath.remapToRange(FlxMath.bound(healthBar.valueFunction(), healthBar.bounds.min, healthBar.bounds.max), healthBar.bounds.min, healthBar.bounds.max, 0, 100);
 		healthBar.percent = (newPercent != null ? newPercent : 0);
 	}
+
+	override function onVSliceEvent(name:String, values:Dynamic)
+	{
+		switch (name)
+		{
+			case "SetHealthIcon":
+				var iconToChange:HealthIcon = iconP1;
+
+				switch(values.char)
+				{
+					case 1: iconToChange = iconP2;
+					case 0: iconToChange = iconP1;
+				}
+
+				iconToChange.changeIcon(values.id);
+		}
+	}
 	
 	override function popUpScore(daRating:funkin.game.Rating, combo:Int, note:funkin.objects.note.Note)
 	{

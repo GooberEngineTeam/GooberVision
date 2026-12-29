@@ -101,6 +101,8 @@ class BaseHUD extends FlxTypedContainer<FlxBasic>
 	
 	public function cachePopUpScore() {}
 
+	public function onVSliceEvent(name:String, values:Dynamic) {}
+
 	public function callFunc(func:String, ?args:Array<Dynamic>):Null<Dynamic> // Just in case
 	{
 		Logger.log("Current HUD has no script, proceeding without function", WARN);

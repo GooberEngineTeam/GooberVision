@@ -103,11 +103,12 @@ class VSliceEventParser
 
                 target.playAnim(values.anim, values.force);
                 target.specialAnim = true;
-            case "ScrollSpeed", "ScrollVelocity", "SetHealthIcon":
+            case "ScrollSpeed", "ScrollVelocity":
                 Logger.log('EVENT $name HAS NOT BEEN ADDED YET', WARN);
         }
 
         instance.scripts.call('onVSliceEvent', [name, values]);
+        @:privateAccess instance.callHUDFunc(hud -> hud.onVSliceEvent(name, values));
     }
 
     public function update(elapsed:Float)
