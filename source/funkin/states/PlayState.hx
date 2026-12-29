@@ -877,8 +877,7 @@ class PlayState extends MusicBeatState
 	
 	function startCharacterScript(name:String, char:Character):Void
 	{
-		var hscriptPath = FunkinScript.getPath('data/characters/$name/script');
-		if (!FunkinAssets.exists(hscriptPath, TEXT)) hscriptPath = FunkinScript.getPath('data/characters/$name');
+		var hscriptPath = FunkinScript.getPath('data/characters/$name');
 		if (!FunkinAssets.exists(hscriptPath, TEXT)) hscriptPath = FunkinScript.getPath('characters/$name');
 		
 		if (FunkinAssets.exists(hscriptPath, TEXT))
