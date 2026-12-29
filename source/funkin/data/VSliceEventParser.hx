@@ -105,9 +105,9 @@ class VSliceEventParser
                 target.specialAnim = true;
             case "ScrollSpeed", "ScrollVelocity", "SetHealthIcon":
                 Logger.log('EVENT $name HAS NOT BEEN ADDED YET', WARN);
-            default:
-                Logger.log("UKNOWN EVENT WAS CALLED: " + name, WARN);
         }
+
+        instance.scripts.call('onVSliceEvent', [name, values]);
     }
 
     public function update(elapsed:Float)
