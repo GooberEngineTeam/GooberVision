@@ -99,7 +99,6 @@ class ClientPrefs
 	
 	@saveVar public static var downScroll:Bool = false;
 
-	
 	@saveVar public static var opponentStrums:Bool = true;
 	
 	@saveVar public static var ghostTapping:Bool = true;

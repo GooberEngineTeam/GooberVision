@@ -303,6 +303,7 @@ class FreeplayState extends MusicBeatState
 	
 	var busy:Bool = false;
 	var instPlaying:Int = -1;
+	var arrowSpeed:Float = 0;
 	
 	override function update(elapsed:Float)
 	{
@@ -330,10 +331,12 @@ class FreeplayState extends MusicBeatState
 			case 1: ratingText.offset.x = -24;
 			default: ratingText.offset.x = 0;
 		}
+
+		if (arrowloop != null) arrowloop.x += 0.25 * (arrowSpeed * 240);
 		
 		if (!busy)
 		{
-			if (arrowloop != null) arrowloop.x += 0.25 * (elapsed * 240);
+			arrowSpeed = (elapsed * 2);
 			
 			var shiftMult:Int = 1;
 			if (FlxG.keys.pressed.SHIFT) shiftMult = 3;
@@ -497,7 +500,7 @@ class FreeplayState extends MusicBeatState
 					grpSongs.members[curSelected].confirm();
 
 					FlxTween.color(pinkBack, 0.33, 0xFFFFD0D5, 0xFF171831, {ease: FlxEase.quadOut});
-					FlxTween.color(arrowloop, 0.33, 0xFFFFD0D5, 0xFF171831, {ease: FlxEase.quadOut});
+					FlxTween.num(arrowSpeed, 0, 0.33, {ease: FlxEase.quadOut}, shitshitfuckfuck -> arrowSpeed = shitshitfuckfuck);
 
 					new FlxTimer().start(1, function(tmr:FlxTimer)
 					{
